@@ -1,0 +1,27 @@
+// Alle instellingen op één plek, zodat je de game makkelijk kunt tunen.
+const W = 320;              // breedte van het scherm in pixels
+const H = 200;              // hoogte van het scherm in pixels
+const VIEW_H = 160;         // hoogte van het 3D-beeld; daaronder zit de HUD
+const STEP = 1 / 60;        // vaste tijdstap: de game rekent 60 keer per seconde
+
+const TEX = 32;             // textures zijn 32x32 pixels
+const FOV_PLANE = 0.66;     // breedte van het camera-vlak (0.66 = ongeveer 66 graden kijkhoek)
+
+const MOVE_SPEED = 2.6;     // tegels per seconde
+const TURN_SPEED = 2.4;     // radialen per seconde
+const PLAYER_RADIUS = 0.22; // hoe "dik" de speler is voor botsingen
+
+const DOOR_SPEED = 1.8;     // hoe snel een deur open/dicht schuift
+const DOOR_OPEN_TIME = 4;   // seconden dat een deur open blijft
+
+const COLORS = {
+  text: '#ffffff',
+  hud: '#161a26',
+  hudLine: '#3a4466',
+  accent: '#ffd23f',
+  red: '#e43b44',
+};
+
+// Kleine hulpfuncties
+const rand = (min, max) => min + Math.random() * (max - min);
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
