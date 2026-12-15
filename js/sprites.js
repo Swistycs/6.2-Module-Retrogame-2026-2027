@@ -45,107 +45,109 @@ function collapse(tex, amount, seed) {
 const EMPTY_ROW = '................';
 const blank = (n) => Array(n).fill(EMPTY_ROW);
 
-// ---------- Crawler: mutant die over de grond kruipt ----------
-const CRAWLER_PAL = {
-  g: [40, 80, 35], G: [85, 140, 60], L: [150, 200, 105], r: [255, 40, 40],
-  w: [235, 230, 210], m: [70, 10, 15], k: [200, 190, 160], R: [130, 10, 12],
+// ---------- Huurlingen: soldaten van het bedrijf achter het station ----------
+// Alle drie gebruiken dezelfde letters; het palet bepaalt de kleuren.
+//   h/H helm   v/V vizier   w vizier fel (schiet)   a/A pantser   y streep
+//   b pak      g/G wapen    l lampje   k laarzen   R bloed
+const SOLDIER_PAL = {
+  h: [55, 62, 78], H: [110, 120, 140], v: [255, 50, 40], V: [140, 20, 20], w: [255, 230, 200],
+  a: [78, 88, 108], A: [130, 140, 162], y: [220, 180, 40], b: [38, 42, 52],
+  g: [28, 28, 34], G: [88, 92, 104], l: [0, 229, 255], k: [22, 22, 26], R: [130, 10, 12],
 };
-const CRAWLER_WALK = [
-  ...blank(6),
-  '.....gggggg.....',
-  '...ggGGGGGGgg...',
-  '..gGLGGGGGGLGg..',
-  '..gGrrGGGGrrGg..',
-  '.gGGGGGGGGGGGGg.',
-  '.gGGwmwmwmwmGGg.',
-  '.gGGmmmmmmmmGGg.',
-  '..gGGwmwmwmwGg..',
-  '.k.gg.gg.gg.gg.k',
-  'k..k..k..k..k..k',
+// officier: donkerrood pantser met goud en een geel vizier
+const OFFICER_PAL = {
+  ...SOLDIER_PAL,
+  h: [70, 20, 24], H: [150, 50, 55], v: [255, 210, 40], V: [150, 110, 10],
+  a: [110, 30, 36], A: [175, 70, 75], y: [255, 215, 60],
+};
+// heavy: olijfgroen zwaar pantser met oranje strepen
+const HEAVY_PAL = {
+  ...SOLDIER_PAL,
+  h: [55, 62, 40], H: [105, 115, 75], a: [70, 80, 50], A: [120, 132, 85], y: [240, 120, 20],
+};
+
+const SOLDIER_WALK = [
+  '.....hhhhhh.....',
+  '....hHHHHHHh....',
+  '....hvvvvvvh....',
+  '....hVvvvvVh....',
+  '.....hhhhhh.....',
+  '...aaabbbbaaa...',
+  '..aAAaaaaaaAAa..',
+  '..aAayyaaaaaAa..',
+  '..bAaaaGGGGGGGgl',
+  '..b.aaagggggg.g.',
+  '..b.bbbbbbbb....',
+  '....bbb..bbb....',
+  '....aAa..aAa....',
+  '....bbb..bbb....',
+  '....bbb..bbb....',
+  '...kkkk..kkkk...',
 ];
-const CRAWLER_ATTACK = [
-  ...blank(3),
-  '.....gggggg.....',
-  '...ggGGGGGGgg...',
-  '..gGLGGGGGGLGg..',
-  '..gGrrGGGGrrGg..',
-  '.gGGwwwwwwwwGGg.',
-  '.gGmmmmmmmmmmGg.',
-  '.gGmmmmRRmmmmGg.',
-  '.gGmmmmmmmmmmGg.',
-  '.gGGwwwwwwwwGGg.',
-  '..gGGGGGGGGGGg..',
-  '..gGGGGGGGGGGg..',
-  '.k.gg.gg.gg.gg.k',
-  'k..k..k..k..k..k',
-];
-const CRAWLER_DEAD = [
+const SOLDIER_LEGS = {
+  11: '...bbb....bbb...',
+  12: '...aAa....aAa...',
+  13: '...bbb....bbb...',
+  14: '...bbb....bbb...',
+  15: '..kkkk....kkkk..',
+};
+const SOLDIER_AIM = { // wapen recht op jou gericht, vizier licht op
+  2: '....hwwwwwwh....',
+  7: '..aAaaaGGaaaAa..',
+  8: '..bAaaGwwGaaAb..',
+  9: '..b.aaaGGaaa.b..',
+};
+const SOLDIER_DEAD = [
   ...blank(13),
-  '...gG.....Rr....',
-  '..gGGLgGRwRGg.k.',
-  '.RRRRRRRRRRRRRR.',
+  '..hhvvh..bbbbg..',
+  '.RhHhhaaAaaabbk.',
+  'RRRRaaaAaabbkkRR',
 ];
 
-// ---------- Gunner: gemuteerd bemanningslid met een blaster ----------
-const GUNNER_PAL = {
-  S: [80, 115, 55], s: [130, 170, 85], e: [255, 230, 0], r: [255, 40, 40], m: [60, 10, 10],
-  o: [205, 105, 30], O: [140, 65, 20], b: [40, 40, 50], k: [70, 75, 90], K: [140, 150, 170],
-  c: [0, 230, 255], w: [255, 255, 255], R: [130, 10, 12],
-};
-const GUNNER_WALK = [
-  '.....SSSSSS.....',
-  '....SssssssS....',
-  '....SsessesS....',
-  '....SssmmssS....',
-  '.....SsmmsS.....',
-  '......SssS......',
-  '...oooooooooo...',
-  '..ooOooooooOoo..',
-  '..soOooooooOokKK',
-  '..s.OooooooO.kc.',
-  '..s.ooooooooo...',
-  '....oOo..oOo....',
-  '....ooo..ooo....',
-  '....ooo..ooo....',
-  '....OOO..OOO....',
+const HEAVY_WALK = [
+  '....hhhhhhhh....',
+  '...hHHHHHHHHh...',
+  '...hvvvvvvvvh...',
+  '...hVvvvvvvVh...',
+  '..aahhhhhhhhaa..',
+  '.aAAAaaaaaaAAAa.',
+  'aAAAaaaaaaaaAAAa',
+  'aAaaayyaaaaaaaAa',
+  'aAaGGGGGGGGGGgga',
+  'aaaGgggggggggGla',
+  '.a.GGGGGGGGGGGl.',
+  '...bbbbbbbbbb...',
+  '...aAAa..aAAa...',
   '...bbbb..bbbb...',
+  '...bbbb..bbbb...',
+  '..kkkkk..kkkkk..',
 ];
-const GUNNER_DEAD = [
+const HEAVY_LEGS = {
+  12: '..aAAa....aAAa..',
+  13: '..bbbb....bbbb..',
+  14: '..bbbb....bbbb..',
+  15: '.kkkkk....kkkkk.',
+};
+const HEAVY_AIM = {
+  2: '...hwwwwwwwwh...',
+  9: 'aaaGgggggggggGwa',
+  10: '.a.GGGGGGGGGGGw.',
+};
+const HEAVY_DEAD = [
   ...blank(13),
-  '......SsS.......',
-  '..RSsesSooooOkR.',
-  'RRRbbooooooOObRR',
+  '...hhvvh..GGGG..',
+  '.RahHhaaAAaabbk.',
+  'RRRaaaAAAaabbkRR',
 ];
 
-// ---------- Brute: grote, trage mutant die drie plasmaballen tegelijk schiet ----------
-const BRUTE_PAL = {
-  p: [100, 45, 120], P: [155, 80, 175], L: [205, 140, 215], r: [255, 70, 0], y: [215, 215, 60],
-  w: [235, 230, 210], m: [60, 10, 20], b: [45, 20, 55], R: [130, 10, 12],
-};
-const BRUTE_WALK = [
-  '....pppppppp....',
-  '...pPPPPPPPPp...',
-  '..pPPrPPPPrPPp..',
-  '..pPPPPPPPPPPp..',
-  '..pPPwmwmwmwPp..',
-  '...pPPPPPPPPp...',
-  '.ppppPPPPPPpppp.',
-  'pPPPPPyPPPPPPPPp',
-  'pPPpPPPPPPyPpPPp',
-  'pPPppPPPPPPppPPp',
-  'pLLp.pPPPPp.pLLp',
-  'pLLp.pPPPPp.pLLp',
-  '.pp..pPPPPp..pp.',
-  '.....pPp.pPp....',
-  '.....pPp.pPp....',
-  '....bbbb.bbbb...',
-];
-const BRUTE_DEAD = [
-  ...blank(13),
-  '....pPPp...PPp..',
-  '.RpPPLPPpPPLPpR.',
-  'RRRRRbbRRRbbRRRR',
-];
+// Maakt alle frames voor één soort soldaat
+function soldierArt(name, walk, legs, aim, dead, pal) {
+  return {
+    walk: [makeSprite(name, walk, pal), makeSprite(name + '2', changeRows(walk, legs), pal)],
+    attack: makeSprite(name + 'Aim', changeRows(walk, aim), pal),
+    dead: makeSprite(name + 'Dead', dead, pal),
+  };
+}
 
 // ---------- Kogels en spullen ----------
 const PLASMA_PAL = { c: [0, 230, 255], C: [0, 120, 200], w: [255, 255, 255] };
@@ -156,53 +158,9 @@ const ITEM_PAL = {
 };
 
 const SPRITES = {
-  crawler: {
-    walk: [
-      makeSprite('crawler', CRAWLER_WALK, CRAWLER_PAL),
-      makeSprite('crawler2', changeRows(CRAWLER_WALK, {
-        14: '..kgg.gg.gg.ggk.',
-        15: '.k..k..k..k..k..',
-      }), CRAWLER_PAL),
-    ],
-    attack: makeSprite('crawlerAttack', CRAWLER_ATTACK, CRAWLER_PAL),
-    dead: makeSprite('crawlerDead', CRAWLER_DEAD, CRAWLER_PAL),
-  },
-
-  gunner: {
-    walk: [
-      makeSprite('gunner', GUNNER_WALK, GUNNER_PAL),
-      makeSprite('gunner2', changeRows(GUNNER_WALK, {
-        12: '...ooo....ooo...',
-        13: '...ooo....ooo...',
-        14: '...OOO....OOO...',
-        15: '..bbbb....bbbb..',
-      }), GUNNER_PAL),
-    ],
-    attack: makeSprite('gunnerAttack', changeRows(GUNNER_WALK, {
-      2: '....SsrssrsS....',
-      7: '..ooOooooooOoocw',
-      8: '..soOooooooOokcw',
-      9: '..s.OooooooO.kcc',
-    }), GUNNER_PAL),
-    dead: makeSprite('gunnerDead', GUNNER_DEAD, GUNNER_PAL),
-  },
-
-  brute: {
-    walk: [
-      makeSprite('brute', BRUTE_WALK, BRUTE_PAL),
-      makeSprite('brute2', changeRows(BRUTE_WALK, {
-        13: '....pPp...pPp...',
-        14: '....pPp...pPp...',
-        15: '...bbbb...bbbb..',
-      }), BRUTE_PAL),
-    ],
-    attack: makeSprite('bruteAttack', changeRows(BRUTE_WALK, {
-      2: '..pPPyPPPPyPPp..',
-      4: '..pPPmmmmmmmPp..',
-      5: '...pPwwwwwwPp...',
-    }), BRUTE_PAL),
-    dead: makeSprite('bruteDead', BRUTE_DEAD, BRUTE_PAL),
-  },
+  officer: soldierArt('officer', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, OFFICER_PAL),
+  soldier: soldierArt('soldier', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, SOLDIER_PAL),
+  heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL),
 
   // (de sterfanimaties worden hieronder toegevoegd)
 
@@ -291,7 +249,68 @@ const SPRITES = {
 };
 
 // Sterfanimatie per vijand: twee tussenframes tussen "pijn" en "dood op de grond"
-for (const type of ['crawler', 'gunner', 'brute']) {
+for (const type of ['officer', 'soldier', 'heavy']) {
   const art = SPRITES[type];
   art.dying = [collapse(art.attack, 0.35, 40), collapse(art.walk[0], 0.75, 41)];
 }
+
+// ------------------------------------------------------------------
+// Afwerking: alle sprites 2x zo scherp maken en meer diepte geven.
+// ------------------------------------------------------------------
+
+// Scale2x: verdubbelt een sprite naar 32x32. Elke pixel wordt 4 pixels.
+// Waar de buren een schuine rand vormen, nemen we de kleur van de buur over,
+// zodat diagonale lijnen glad worden in plaats van grote trappetjes.
+function scale2x(tex, size) {
+  const out = new Uint32Array(size * size * 4);
+  const at = (x, y) => (x < 0 || y < 0 || x >= size || y >= size ? 0 : tex[y * size + x]);
+  const o = size * 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const P = at(x, y), A = at(x, y - 1), B = at(x + 1, y), C = at(x - 1, y), D = at(x, y + 1);
+      const tl = C === A && C !== D && A !== B ? A : P;
+      const tr = A === B && A !== C && B !== D ? B : P;
+      const bl = D === C && D !== B && C !== A ? C : P;
+      const br = B === D && B !== A && D !== C ? D : P;
+      out[(y * 2) * o + x * 2] = tl;
+      out[(y * 2) * o + x * 2 + 1] = tr;
+      out[(y * 2 + 1) * o + x * 2] = bl;
+      out[(y * 2 + 1) * o + x * 2 + 1] = br;
+    }
+  }
+  return out;
+}
+
+// Licht van boven, schaduw van onderen en een donkere omlijning
+function addDepth(tex, size) {
+  const out = new Uint32Array(tex);
+  const at = (x, y) => (x < 0 || y < 0 || x >= size || y >= size ? 0 : tex[y * size + x]);
+  const outline = rgb(8, 8, 12);
+  const scale = (c, f) => rgb((c & 255) * f, ((c >> 8) & 255) * f, ((c >> 16) & 255) * f);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const c = at(x, y);
+      if (!c) {
+        // lege pixel naast een gevulde pixel wordt omlijning
+        if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) out[y * size + x] = outline;
+        continue;
+      }
+      if (!at(x, y - 1) || !at(x - 1, y)) out[y * size + x] = scale(c, 1.3);       // rand naar het licht
+      else if (!at(x, y + 1) || !at(x + 1, y)) out[y * size + x] = scale(c, 0.65); // rand in de schaduw
+    }
+  }
+  return out;
+}
+
+// Pas de afwerking toe op elke sprite (ook die in lijstjes zoals de loopframes)
+function finishSprite(tex) {
+  return addDepth(scale2x(tex, SPR), SPR_OUT);
+}
+function finishAll(obj) {
+  for (const key in obj) {
+    const v = obj[key];
+    if (v instanceof Uint32Array) obj[key] = finishSprite(v);
+    else if (typeof v === 'object') finishAll(v);
+  }
+}
+finishAll(SPRITES);

@@ -3,8 +3,8 @@
 Een retro first-person shooter met raycasting, gemaakt voor de module Retrogame (6.2).
 Pure HTML, CSS en JavaScript, zonder engine of framework. Speelbaar op de Arcadekast.
 
-Het ruimtestation is overgenomen door mutanten. Vecht je een weg door drie decks,
-vind de rode sleutelkaart en neem de lift naar beneden. Kom je levend uit de reactor?
+Er is iets misgegaan op het ruimtestation, en het bedrijf erachter stuurt huurlingen om alle getuigen op te ruimen.
+Jij bent de laatste getuige. Vecht je een weg door drie decks, vind de rode sleutelkaart en neem de lift naar beneden.
 
 ## Spelen
 
@@ -34,7 +34,9 @@ en ga naar http://localhost:8000
 - Gedetailleerde 64x64 textures: panelen, computers, ventilatie, leidingen, ramen met uitzicht op de ruimte
 - Pixel-art wapens met terugslag en mondingsvuur
 - Vloer en plafond met textures (floor casting), vijanden met sterfanimatie
-- 3 soorten vijanden: **crawler** (snel, bijt), **gunner** (schiet plasma), **brute** (veel health, schiet 3 tegelijk)
+- Sprites worden met Scale2x verdubbeld naar 32x32 en krijgen omlijning en licht/schaduw
+- HUD van metalen panelen met verzonken schermpjes
+- 3 soorten soldaten: **officier** (snel, schiet vaak), **soldaat** (standaard), **heavy** (zwaar gepantserd, schiet 3 tegelijk)
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 2 wapens: pistool en plasmageweer (automatisch vuren)
 - Pickups: munitie, medkit, sleutelkaart, datachips (punten), extra leven

@@ -7,7 +7,7 @@
 //   S  geheim paneel: lijkt een muur, schuift open met "gebruiken"
 //   E  uitgang (lift): loop ertegenaan en druk op "gebruiken"
 //
-//   c  crawler    g  gunner    b  brute
+//   c  officier   g  soldaat    b  heavy
 //   a  munitie    h  medkit    k  rode sleutelkaart    $  datachip
 //   r  plasmageweer           l  extra leven
 //
@@ -20,18 +20,18 @@ const LEVELS = [
     par: 100, // seconden; sneller = bonus
     map: [
       '##WW####WWW######WW#####',
-      '#......#...c.....#..$..#',
+      '#......#...g.....#..$..#',
       '#..P...#.........#.g...#',
       '#......D....a....D.....#',
-      '#......#...c.....#..h..#',
+      '#......#...g.....#..h..#',
       '##H#D###CCC.CCC###..####',
       '#..$...#.........#.....#',
-      '#..c...#..g..$...B..c..#',
+      '#..g...#..g..$...B..g..#',
       '#......V....I....#.....#',
       '#.a....D....#..k.D.....#',
       '#......#....I....V..a..#',
       '##H###D####.###II##R####',
-      '#...c....B..#........$.#',
+      '#...g....B..#........$.#',
       '#.......h...#.....g....E',
       '#..$.....B..#..h.......#',
       '####S#######IIII########',

@@ -1,24 +1,25 @@
-// Vijanden en hun kogels.
+// Vijanden (huurlingen van het bedrijf) en hun kogels.
 //
 // Elke vijand heeft een "state" (toestand):
 //   idle   = staat stil tot hij je ziet of hoort
 //   chase  = komt op je af (rechtstreeks als hij je ziet, anders via pathfinding)
-//   attack = haalt uit; na een korte "windup" volgt de aanval
+//   attack = richt; na een korte "windup" volgt het schot
 //   dying  = zakt in elkaar (korte animatie)
 //   dead   = ligt op de grond
 // Na een treffer is hij heel even van slag (painTimer).
 
 const ENEMY_TYPES = {
-  crawler: {
-    hp: 30, speed: 2.0, scale: 0.8, score: 100,
-    attack: 'bite', range: 0.9, damage: [6, 12], cooldown: 0.7, windup: 0.25,
+  officer: { // snel, schiet vaak, weinig health
+    hp: 30, speed: 2.1, scale: 0.85, score: 300,
+    attack: 'shoot', range: 7, damage: [5, 9], cooldown: 0.8, windup: 0.25,
+    keepDistance: 2, shots: 1,
   },
-  gunner: {
+  soldier: { // de standaard vijand
     hp: 45, speed: 1.3, scale: 0.85, score: 200,
-    attack: 'shoot', range: 8, damage: [8, 14], cooldown: 1.6, windup: 0.45,
+    attack: 'shoot', range: 8, damage: [8, 14], cooldown: 1.5, windup: 0.45,
     keepDistance: 3.5, shots: 1,
   },
-  brute: {
+  heavy: { // zwaar pantser, drie schoten tegelijk, slaat met zijn wapen als je te dichtbij komt
     hp: 260, speed: 0.9, scale: 1.0, score: 1000,
     attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
@@ -63,8 +64,8 @@ class Enemy {
       return;
     }
     this.painTimer = 0.18;
-    // een treffer onderbreekt de aanval, behalve bij de brute
-    if (this.state === 'attack' && this.type !== 'brute') this.state = 'chase';
+    // een treffer onderbreekt het richten, behalve bij de heavy
+    if (this.state === 'attack' && this.type !== 'heavy') this.state = 'chase';
     this.alert();
     Sfx.enemyPain();
   }
@@ -128,12 +129,12 @@ class Enemy {
   doAttack(game, d, sees) {
     const def = this.def, p = game.player;
 
-    // aanval van dichtbij (bijten of slaan)
-    if (def.attack === 'bite' || (def.meleeRange && d < def.meleeRange)) {
+    // aanval van dichtbij: slaan met het wapen
+    if (def.meleeRange && d < def.meleeRange) {
       const reach = (def.meleeRange || def.range) + 0.35;
       const dmg = def.meleeDamage || def.damage;
       if (d < reach) {
-        Sfx.bite();
+        Sfx.melee();
         p.hurt(randInt(dmg[0], dmg[1]), game);
       }
       return;

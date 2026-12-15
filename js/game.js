@@ -361,7 +361,7 @@ const Game = {
     if (page === 0) {
       drawText(ctx, 'DEAD', W / 2, 34, COLORS.red, 6, 'center');
       drawText(ctx, 'STATION', W / 2, 70, COLORS.text, 5, 'center');
-      drawText(ctx, 'NIEMAND HEEFT HET STATION ZIEN VERLATEN', W / 2, 110, COLORS.dim, 1, 'center');
+      drawText(ctx, 'HET BEDRIJF RUIMT ALLE GETUIGEN OP', W / 2, 110, COLORS.dim, 1, 'center');
     } else {
       drawText(ctx, 'HIGHSCORES', W / 2, 20, COLORS.accent, 3, 'center');
       Highscores.list.forEach((h, i) => {
@@ -391,7 +391,7 @@ const Game = {
       this.drawBackground(160, 20, 30);
       drawText(ctx, 'GAME', W / 2, 30, COLORS.red, 5, 'center');
       drawText(ctx, 'OVER', W / 2, 62, COLORS.red, 5, 'center');
-      drawText(ctx, 'HET STATION HEEFT EEN NIEUWE BEWONER', W / 2, 98, COLORS.dim, 1, 'center');
+      drawText(ctx, 'DE HUURLINGEN HEBBEN HUN WERK GEDAAN', W / 2, 98, COLORS.dim, 1, 'center');
     }
     drawText(ctx, 'SCORE', W / 2, 114, COLORS.dim, 1, 'center');
     drawText(ctx, String(this.player.score), W / 2, 124, COLORS.text, 3, 'center');

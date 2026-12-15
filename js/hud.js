@@ -23,16 +23,45 @@ const Hud = {
     ctx.drawImage(art.canvas, x, y, art.w * scale, art.h * scale);
   },
 
+  background: null,
+
+  // De achtergrond van de HUD maken we één keer: dezelfde metalen panelen als de muren, iets donkerder
+  makeBackground() {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H - VIEW_H;
+    const g = c.getContext('2d');
+    const img = g.createImageData(c.width, c.height);
+    const px = new Uint32Array(img.data.buffer);
+    const tex = TEXTURES[1];
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        px[y * c.width + x] = Raycaster.shadePixel(tex[((y + 12) % TEX) * TEX + (x % TEX)], 0.7);
+      }
+    }
+    g.putImageData(img, 0, 0);
+    // rand bovenaan: lichte lijn met schaduw eronder
+    g.fillStyle = '#9aa3bd'; g.fillRect(0, 0, W, 1);
+    g.fillStyle = '#5b647f'; g.fillRect(0, 1, W, 1);
+    g.fillStyle = '#0a0b10'; g.fillRect(0, 2, W, 1);
+    return c;
+  },
+
+  // Verzonken schermpje: donkere rand linksboven, lichte rand rechtsonder
+  inset(ctx, x, y, w, h) {
+    ctx.fillStyle = '#1a1d27'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = '#a5adc4'; ctx.fillRect(x, y + h, w + 1, 1); ctx.fillRect(x + w, y, 1, h + 1);
+    ctx.fillStyle = '#06070b'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.06)'; ctx.fillRect(x, y, w, h / 2); // glas-glans
+  },
+
   drawBar(ctx, player, game) {
     const y = VIEW_H;
-    ctx.fillStyle = COLORS.hud;
-    ctx.fillRect(0, y, W, H - VIEW_H);
-    ctx.fillStyle = COLORS.hudLine;
-    ctx.fillRect(0, y, W, 1);
+    if (!this.background) this.background = this.makeBackground();
+    ctx.drawImage(this.background, 0, y);
 
     const box = (label, value, x, w, color = COLORS.text) => {
-      ctx.fillStyle = '#0b0d14';
-      ctx.fillRect(x, y + 6, w, 28);
+      this.inset(ctx, x, y + 6, w, 28);
       drawText(ctx, label, x + w / 2, y + 9, COLORS.dim, 1, 'center');
       drawText(ctx, value, x + w / 2, y + 18, color, 2, 'center');
     };

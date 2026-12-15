@@ -13,7 +13,7 @@ const TILE_CODES = {
   D: DOOR, R: RED_DOOR, S: SECRET,
 };
 const SPAWN_CODES = {
-  c: 'crawler', g: 'gunner', b: 'brute',
+  c: 'officer', g: 'soldier', b: 'heavy',
   a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life',
 };
 

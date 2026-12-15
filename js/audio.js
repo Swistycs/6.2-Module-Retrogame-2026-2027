@@ -75,14 +75,14 @@ const Sfx = {
 
   // --- vijanden ---
   alert(type) {
-    if (type === 'brute') { this.tone(80, 0.6, 'sawtooth', 0.12, -40); this.noise(0.6, 0.12, 300); }
-    else if (type === 'gunner') this.tone(300, 0.15, 'square', 0.05, 200);
+    if (type === 'heavy') { this.tone(80, 0.6, 'sawtooth', 0.12, -40); this.noise(0.6, 0.12, 300); }
+    else if (type === 'officer') this.melody([600, 900], 80, 0.08, 'square', 0.05);
     else { this.tone(180, 0.3, 'sawtooth', 0.07, -80); this.noise(0.2, 0.05, 1500); }
   },
   enemyShoot() { this.tone(1200, 0.18, 'sawtooth', 0.04, -900); },
   enemyPain() { this.tone(260, 0.08, 'square', 0.05, -100); },
   enemyDie() { this.noise(0.35, 0.15, 900); this.tone(200, 0.35, 'sawtooth', 0.08, -160); },
-  bite() { this.noise(0.08, 0.15, 2500); this.tone(140, 0.08, 'square', 0.06); },
+  melee() { this.noise(0.08, 0.15, 2500); this.tone(140, 0.08, 'square', 0.06); },
 
   // Laag, onheilspellend gebrom op de achtergrond van het station
   startAmbient() {

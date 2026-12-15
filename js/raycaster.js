@@ -195,12 +195,12 @@ const Raycaster = {
 
     for (let x = x0; x < x1; x++) {
       if (p.depth >= this.zBuffer[x]) continue; // muur staat ervoor
-      const texX = Math.floor(((x - left) / size) * SPR);
-      if (texX < 0 || texX >= SPR) continue;
+      const texX = Math.floor(((x - left) / size) * SPR_OUT);
+      if (texX < 0 || texX >= SPR_OUT) continue;
       for (let y = y0; y < y1; y++) {
-        const texY = Math.floor(((y - top) / size) * SPR);
-        if (texY < 0 || texY >= SPR) continue;
-        const c = s.tex[texY * SPR + texX];
+        const texY = Math.floor(((y - top) / size) * SPR_OUT);
+        if (texY < 0 || texY >= SPR_OUT) continue;
+        const c = s.tex[texY * SPR_OUT + texX];
         if (!c) continue; // doorzichtig
         let r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
         if (s.tint) {

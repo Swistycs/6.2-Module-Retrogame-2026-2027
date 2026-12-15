@@ -29,3 +29,8 @@ fade-in aan het begin van een level.
 
 Resultaat: vloer en plafond met textures (floor casting), lampen in het plafond,
 sterfanimatie voor vijanden (ze zakken in elkaar).
+
+4. "Het ziet er nog te goedkoop uit." / "Ik wil dat het soldaten zijn waar je op schiet in plaats van zombies."
+
+Resultaat: sprites 2x scherper met Scale2x plus omlijning en schaduw, metalen HUD,
+alle mutanten vervangen door huurlingen (officier, soldaat, heavy).
