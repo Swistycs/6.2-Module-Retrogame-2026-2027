@@ -7,32 +7,16 @@ const Raycaster = {
   image: null,      // ImageData van het 3D-beeld
   buf: null,        // dezelfde pixels als Uint32Array (sneller schrijven)
   zBuffer: null,    // afstand tot de muur per kolom: sprites áchter een muur tekenen we niet
-  rowColors: null,  // vaste kleuren voor plafond en vloer
 
   init(ctx) {
     this.image = ctx.createImageData(W, VIEW_H);
     this.buf = new Uint32Array(this.image.data.buffer);
     this.zBuffer = new Float32Array(W);
-
-    // Plafond en vloer: verloop van licht (dichtbij) naar donker (horizon)
-    this.rowColors = new Uint32Array(VIEW_H);
-    const half = VIEW_H / 2;
-    for (let y = 0; y < VIEW_H; y++) {
-      if (y < half) {
-        const f = 1 - y / half;
-        this.rowColors[y] = rgb(14 + 22 * f, 12 + 10 * f, 20 + 16 * f);
-      } else {
-        const f = (y - half) / half;
-        this.rowColors[y] = rgb(18 + 40 * f, 18 + 40 * f, 22 + 44 * f);
-      }
-    }
   },
 
   render(ctx, player, level, sprites = []) {
-    const buf = this.buf;
-
     // 1. plafond en vloer
-    for (let y = 0; y < VIEW_H; y++) buf.fill(this.rowColors[y], y * W, (y + 1) * W);
+    this.drawFloorAndCeiling(player);
 
     // 2. muren, kolom voor kolom
     for (let x = 0; x < W; x++) {
@@ -49,6 +33,48 @@ const Raycaster = {
     this.drawSprites(player, sprites);
 
     ctx.putImageData(this.image, 0, 0);
+  },
+
+  // Vloer en plafond, rij voor rij ("floor casting").
+  // Elke rij onder de horizon is een stuk vloer op een vaste afstand: hoe lager op het scherm, hoe dichterbij.
+  // We rekenen uit welk punt van de vloer de linkerkant van die rij laat zien,
+  // en lopen dan in gelijke stapjes naar rechts. Het plafond is hetzelfde, gespiegeld.
+  drawFloorAndCeiling(player) {
+    const buf = this.buf;
+    const floor = TEXTURES.floor, ceil = TEXTURES.ceiling;
+    const half = VIEW_H / 2;
+
+    // stralen helemaal links (-1) en helemaal rechts (+1) van het beeld
+    const leftX = player.dirX - player.planeX, leftY = player.dirY - player.planeY;
+    const rightX = player.dirX + player.planeX, rightY = player.dirY + player.planeY;
+
+    for (let y = half + 1; y < VIEW_H; y++) {
+      const rowDist = half / (y - half); // afstand tot het stuk vloer in deze rij
+      let fx = player.x + rowDist * leftX;
+      let fy = player.y + rowDist * leftY;
+      const stepX = (rowDist * (rightX - leftX)) / W;
+      const stepY = (rowDist * (rightY - leftY)) / W;
+      const shade = clamp(1.25 - rowDist / 8, 0.1, 1);
+      const ceilY = VIEW_H - y - 1; // gespiegelde rij voor het plafond
+
+      for (let x = 0; x < W; x++) {
+        const tx = (TEX * (fx - Math.floor(fx))) & (TEX - 1);
+        const ty = (TEX * (fy - Math.floor(fy))) & (TEX - 1);
+        fx += stepX;
+        fy += stepY;
+        buf[y * W + x] = this.shadePixel(floor[ty * TEX + tx], shade);
+        buf[ceilY * W + x] = this.shadePixel(ceil[ty * TEX + tx], shade);
+      }
+    }
+    // de rijen precies rond de horizon zijn te ver weg om iets te zien
+    buf.fill(rgb(0, 0, 0), (half - 1) * W, (half + 1) * W);
+  },
+
+  shadePixel(c, shade) {
+    const r = (c & 255) * shade;
+    const g = ((c >> 8) & 255) * shade;
+    const b = ((c >> 16) & 255) * shade;
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
   },
 
   // Volgt één straal door de kaart tot hij een muur raakt

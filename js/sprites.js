@@ -23,6 +23,25 @@ function changeRows(rows, changes) {
   return rows.map((row, i) => changes[i] ?? row);
 }
 
+// Sterfanimatie: maak een sprite "in elkaar zakkend".
+// amount 0..1: hoe ver hij al is ingezakt. Rijen worden naar onderen samengedrukt
+// en een deel van de pixels wordt bloedrood.
+function collapse(tex, amount, seed) {
+  const out = new Uint32Array(SPR * SPR);
+  const height = 1 - amount * 0.7; // hoe hoog de sprite nog is
+  const blood = rgb(150, 10, 12);
+  for (let y = 0; y < SPR; y++) {
+    const srcY = Math.floor(SPR - 1 - (SPR - 1 - y) / height); // welke rij van het origineel hier komt
+    if (srcY < 0) continue;
+    for (let x = 0; x < SPR; x++) {
+      const c = tex[srcY * SPR + x];
+      if (!c) continue;
+      out[y * SPR + x] = hash(x, y, seed) < amount * 0.5 ? blood : c;
+    }
+  }
+  return out;
+}
+
 const EMPTY_ROW = '................';
 const blank = (n) => Array(n).fill(EMPTY_ROW);
 
@@ -185,6 +204,8 @@ const SPRITES = {
     dead: makeSprite('bruteDead', BRUTE_DEAD, BRUTE_PAL),
   },
 
+  // (de sterfanimaties worden hieronder toegevoegd)
+
   plasma: makeSprite('plasma', [
     ...blank(5),
     '......CCCC......',
@@ -268,3 +289,9 @@ const SPRITES = {
     '.......CC.......',
   ], ITEM_PAL),
 };
+
+// Sterfanimatie per vijand: twee tussenframes tussen "pijn" en "dood op de grond"
+for (const type of ['crawler', 'gunner', 'brute']) {
+  const art = SPRITES[type];
+  art.dying = [collapse(art.attack, 0.35, 40), collapse(art.walk[0], 0.75, 41)];
+}

@@ -4,6 +4,7 @@
 //   idle   = staat stil tot hij je ziet of hoort
 //   chase  = komt op je af (rechtstreeks als hij je ziet, anders via pathfinding)
 //   attack = haalt uit; na een korte "windup" volgt de aanval
+//   dying  = zakt in elkaar (korte animatie)
 //   dead   = ligt op de grond
 // Na een treffer is hij heel even van slag (painTimer).
 
@@ -42,7 +43,7 @@ class Enemy {
   }
 
   get alive() {
-    return this.state !== 'dead';
+    return this.state !== 'dead' && this.state !== 'dying';
   }
 
   alert() {
@@ -55,7 +56,8 @@ class Enemy {
     if (!this.alive) return;
     this.hp -= damage;
     if (this.hp <= 0) {
-      this.state = 'dead';
+      this.state = 'dying';
+      this.deathTimer = 0;
       Sfx.enemyDie();
       game.onEnemyKilled(this);
       return;
@@ -68,6 +70,11 @@ class Enemy {
   }
 
   update(dt, game) {
+    if (this.state === 'dying') {
+      this.deathTimer += dt;
+      if (this.deathTimer >= 0.45) this.state = 'dead';
+      return;
+    }
     if (!this.alive) return;
     const p = game.player, level = game.level, def = this.def;
     this.anim += dt;
@@ -161,6 +168,7 @@ class Enemy {
     const art = SPRITES[this.type];
     let tex = art.walk[0];
     if (this.state === 'dead') tex = art.dead;
+    else if (this.state === 'dying') tex = art.dying[Math.min(1, Math.floor(this.deathTimer / 0.22))];
     else if (this.state === 'attack') tex = art.attack;
     else if (this.state === 'chase') tex = art.walk[Math.floor(this.anim * 5) % 2];
     return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.painTimer > 0 };

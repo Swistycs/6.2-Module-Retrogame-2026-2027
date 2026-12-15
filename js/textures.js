@@ -192,6 +192,30 @@ const TEXTURES = {
 // 11: geheim paneel ziet er precies uit als een gewone metalen muur
 TEXTURES[11] = TEXTURES[1];
 
+// Vloer: stalen platen met een anti-slip ruitpatroon
+TEXTURES.floor = makeTexture((x, y) => {
+  const px = x % 32, py = y % 32;
+  if (px === 0 || py === 0) return [22, 23, 28];   // naad tussen de platen
+  if (px === 1 || py === 1) return [70, 72, 80];
+  const n = hash(x, y, 30) * 10 - (hash(x >> 3, y >> 3, 31) > 0.8 ? 12 : 0); // ruis en vlekken
+  const tread = ((px + py) % 8 === 0 || (px - py + 32) % 8 === 0) && px > 3 && py > 3 && px < 29 && py < 29;
+  const v = tread ? 82 + n : 52 + n;
+  return [v, v + 1, v + 5];
+});
+
+// Plafond: donkere panelen met in het midden van elke tegel een lamp
+TEXTURES.ceiling = makeTexture((x, y) => {
+  const px = x % 32, py = y % 32;
+  if (px === 0 || py === 0) return [10, 10, 14];
+  if (x >= 22 && x <= 41 && y >= 26 && y <= 37) {   // lamp
+    if (x === 22 || x === 41 || y === 26 || y === 37) return [60, 62, 70];
+    return [225, 230, 210];
+  }
+  const glow = Math.max(0, 1 - Math.hypot(x - 31.5, y - 31.5) / 26) * 30; // licht rond de lamp
+  const v = 30 + hash(x, y, 32) * 6 + glow;
+  return [v, v, v + 6];
+});
+
 function doorPixel(x, y, base, window, stripe) {
   const n = hash(x, y, 22) * 12;
   if (y >= 56) return ((x + y) >> 2) & 1 ? stripe : [25, 25, 28];

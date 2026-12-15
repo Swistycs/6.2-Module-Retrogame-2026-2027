@@ -24,3 +24,8 @@ Daarna met een testscript gecontroleerd dat alle levels uit te spelen zijn.
 Resultaat: 64x64 textures met meer soorten muren (ramen, leidingen, ventilatie),
 pixel-art wapens met terugslag en mondingsvuur, geheime panelen met bonuskamers,
 fade-in aan het begin van een level.
+
+3. "Ja we gaan verder met DEAD STATION." (vloer/plafond en vijanden mooier)
+
+Resultaat: vloer en plafond met textures (floor casting), lampen in het plafond,
+sterfanimatie voor vijanden (ze zakken in elkaar).

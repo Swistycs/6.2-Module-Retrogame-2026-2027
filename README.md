@@ -33,6 +33,7 @@ en ga naar http://localhost:8000
 - Geheime panelen: muren die je kunt openschuiven, met een bonuskamer erachter
 - Gedetailleerde 64x64 textures: panelen, computers, ventilatie, leidingen, ramen met uitzicht op de ruimte
 - Pixel-art wapens met terugslag en mondingsvuur
+- Vloer en plafond met textures (floor casting), vijanden met sterfanimatie
 - 3 soorten vijanden: **crawler** (snel, bijt), **gunner** (schiet plasma), **brute** (veel health, schiet 3 tegelijk)
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 2 wapens: pistool en plasmageweer (automatisch vuren)
