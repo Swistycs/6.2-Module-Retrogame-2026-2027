@@ -1,42 +1,26 @@
 // Alles wat over het 3D-beeld heen getekend wordt: wapen, HUD-balk en minimap.
 const Hud = {
-  // Het wapen onderin beeld, opgebouwd uit rechthoekjes
+  // Het wapen onderin beeld: pixel-art uit weaponart.js, 2x vergroot
   drawWeapon(ctx, player) {
-    const bobX = Math.round(Math.sin(player.bob) * 3);
-    const bobY = Math.round(Math.abs(Math.cos(player.bob)) * 3);
-    const recoil = player.flash > 0 ? 4 : 0;
-    const x = W / 2 + 10 + bobX;
-    const y = VIEW_H - 38 + bobY + recoil;
-    const box = (c, bx, by, bw, bh) => { ctx.fillStyle = c; ctx.fillRect(x + bx, y + by, bw, bh); };
+    const scale = 2;
+    const art = WEAPON_ART[player.weapon];
+    const bobX = Math.round(Math.sin(player.bob) * 4);
+    const bobY = Math.round(Math.abs(Math.cos(player.bob)) * 4);
 
-    if (player.weapon === 'rifle') {
-      if (player.flash > 0) {
-        box('#b8ffd0', -9, -14, 20, 12);
-        box('#ffffff', -4, -11, 10, 6);
-      }
-      box('#1f2a26', -8, -4, 18, 34);  // brede loop
-      box('#3d5248', -7, -4, 5, 34);   // glans
-      box('#111814', -4, -6, 10, 3);   // monding
-      box('#39ff88', 4, 2, 3, 3);      // energielampjes
-      box('#39ff88', 4, 8, 3, 3);
-      box('#39ff88', 4, 14, 3, 3);
-      box('#2b3a33', -14, 20, 30, 20); // body
-      box('#c79a7c', -18, 27, 10, 10); // linkerhand
-      box('#c79a7c', 10, 28, 12, 12);  // rechterhand
-      return;
-    }
+    // terugslag: na een schot schiet het wapen omlaag en komt dan terug
+    const rate = WEAPONS[player.weapon].rate;
+    let recoil = 0;
+    if (player.flash > 0) recoil = 8;
+    else if (player.fireTimer > rate * 0.4) recoil = 4;
+
+    const x = Math.round(W / 2 - 16 * scale + bobX);
+    const y = VIEW_H - art.h * scale + 6 + bobY + recoil;
 
     if (player.flash > 0) {
-      box('#fff6a8', -6, -12, 14, 10);
-      box('#ffffff', -3, -9, 8, 5);
+      const flash = FLASH_ART[player.weapon];
+      ctx.drawImage(flash.canvas, W / 2 - 8 * scale + bobX, y - flash.h * scale + 6, flash.w * scale, flash.h * scale);
     }
-    box('#2c3245', -5, -2, 12, 30);   // loop
-    box('#4b5675', -4, -2, 4, 30);    // glans
-    box('#1a1e2b', -2, -3, 6, 2);     // monding
-    box('#00e5ff', 4, 6, 2, 8);       // energielampje
-    box('#3a4360', -9, 18, 22, 22);   // body
-    box('#262b3b', 2, 26, 14, 14);    // greep
-    box('#c79a7c', 8, 28, 12, 12);    // hand
+    ctx.drawImage(art.canvas, x, y, art.w * scale, art.h * scale);
   },
 
   drawBar(ctx, player, game) {
@@ -107,6 +91,7 @@ const Hud = {
       for (let x = 0; x < level.width; x++) {
         const t = level.tile(x, y);
         if (t === 0) continue;
+        if (t === SECRET && level.door(x, y).open > 0) continue; // geopend geheim paneel
         if (t === DOOR) ctx.fillStyle = '#00e5ff';
         else if (t === RED_DOOR) ctx.fillStyle = '#e43b44';
         else if (t === EXIT) ctx.fillStyle = '#39ff88';

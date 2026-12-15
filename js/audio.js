@@ -66,6 +66,10 @@ const Sfx = {
   locked() { this.melody([150, 110], 120, 0.12, 'square', 0.06); },
   pickup() { this.melody([660, 990], 60, 0.08); },
   key() { this.melody([523, 659, 784, 1046], 70, 0.1); },
+  secret() {
+    this.noise(1.0, 0.08, 300); // zwaar schuivend paneel
+    this.melody([392, 494, 587, 784, 988], 90, 0.15, 'triangle', 0.07);
+  },
   levelDone() { this.melody([440, 550, 660, 880, 1100], 110, 0.14); },
   gameOver() { this.melody([440, 330, 220, 110], 180, 0.25, 'triangle', 0.1); },
 

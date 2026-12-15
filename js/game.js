@@ -13,6 +13,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 canvas.width = W;
 canvas.height = H;
+ctx.imageSmoothingEnabled = false; // vergrote pixel-art scherp houden
 
 const Game = {
   state: 'title',
@@ -62,6 +63,8 @@ const Game = {
       totalKills: this.enemies.length,
       chips: 0,
       totalChips: this.items.filter((i) => i.kind === 'chip').length,
+      secrets: 0,
+      totalSecrets: this.level.totalSecrets,
       time: 0,
     };
     this.scoreAtLevelStart = this.player.score;
@@ -109,6 +112,13 @@ const Game = {
     }
   },
 
+  foundSecret() {
+    this.stats.secrets++;
+    this.player.score += 500;
+    this.message('GEHEIME RUIMTE GEVONDEN! +500', 3);
+    this.flashScreen('#39ff88', 0.4);
+  },
+
   onEnemyKilled(enemy) {
     this.stats.kills++;
     this.player.score += enemy.def.score;
@@ -125,6 +135,7 @@ const Game = {
     this.bonus = Math.max(0, Math.floor(LEVELS[this.levelIndex].par - s.time)) * 10;
     if (s.kills === s.totalKills) this.bonus += 1000;
     if (s.chips === s.totalChips) this.bonus += 1000;
+    if (s.secrets === s.totalSecrets) this.bonus += 1000;
     this.player.score += this.bonus;
     Sfx.stopAmbient();
     Sfx.levelDone();
@@ -284,6 +295,12 @@ const Game = {
       ctx.globalAlpha = 1;
     }
 
+    // fade-in vanuit zwart aan het begin van een level
+    if (this.state === 'play' && this.stateTime < 0.8) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${1 - this.stateTime / 0.8})`;
+      ctx.fillRect(0, 0, W, VIEW_H);
+    }
+
     if (this.state === 'dying') {
       ctx.fillStyle = `rgba(110, 0, 0, ${Math.min(0.85, this.stateTime / 1.5)})`;
       ctx.fillRect(0, 0, W, VIEW_H);
@@ -312,15 +329,17 @@ const Game = {
     const rows = [
       ['VIJANDEN', pct(s.kills, s.totalKills)],
       ['DATACHIPS', pct(s.chips, s.totalChips)],
+      ['GEHEIMEN', pct(s.secrets, s.totalSecrets)],
       ['TIJD', fmt(s.time)],
       ['PAR', fmt(LEVELS[this.levelIndex].par)],
       ['BONUS', String(this.bonus)],
     ];
     rows.forEach(([label, value], i) => {
       if (this.stateTime < 0.25 * (i + 1)) return; // regels verschijnen één voor één
-      const y = 40 + i * 18;
+      const y = 36 + i * 16;
+      const last = i === rows.length - 1;
       drawText(ctx, label, 60, y, COLORS.text, 2);
-      drawText(ctx, value, 260, y, i === 4 ? COLORS.accent : COLORS.text, 2, 'right');
+      drawText(ctx, value, 260, y, last ? COLORS.accent : COLORS.text, 2, 'right');
     });
     if (this.stateTime > 1.5 && Math.floor(this.time * 2) % 2 === 0) {
       drawText(ctx, 'DRUK OP START', W / 2, 140, COLORS.text, 1, 'center');

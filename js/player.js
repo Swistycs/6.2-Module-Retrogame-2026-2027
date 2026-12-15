@@ -99,6 +99,7 @@ class Player {
       const ty = Math.floor(this.y + this.dirY * 0.9);
       const result = level.use(tx, ty, this);
       if (result === 'locked') game.message('RODE SLEUTELKAART NODIG', 2);
+      if (result === 'secret') game.foundSecret();
       if (result === 'exit') game.levelComplete();
     }
   }

@@ -18,3 +18,9 @@ Resultaat: speelbare basis waarin je kunt rondlopen en deuren kunt openen.
 Resultaat: vijanden (crawler, gunner, brute) met pathfinding, schieten en schade,
 pickups, rode sleutelkaart en deur, uitgang, drie levels, game over en highscores.
 Daarna met een testscript gecontroleerd dat alle levels uit te spelen zijn.
+
+2. "Het is nog veel te simpel, het moet er beter uitzien."
+
+Resultaat: 64x64 textures met meer soorten muren (ramen, leidingen, ventilatie),
+pixel-art wapens met terugslag en mondingsvuur, geheime panelen met bonuskamers,
+fade-in aan het begin van een level.

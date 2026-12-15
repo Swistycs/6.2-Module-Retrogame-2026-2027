@@ -30,6 +30,9 @@ en ga naar http://localhost:8000
 ## Wat zit erin
 
 - 3 levels (decks), elk met een rode deur waarvoor je de sleutelkaart nodig hebt
+- Geheime panelen: muren die je kunt openschuiven, met een bonuskamer erachter
+- Gedetailleerde 64x64 textures: panelen, computers, ventilatie, leidingen, ramen met uitzicht op de ruimte
+- Pixel-art wapens met terugslag en mondingsvuur
 - 3 soorten vijanden: **crawler** (snel, bijt), **gunner** (schiet plasma), **brute** (veel health, schiet 3 tegelijk)
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 2 wapens: pistool en plasmageweer (automatisch vuren)
@@ -49,6 +52,7 @@ en ga naar http://localhost:8000
 | `js/particles.js`   | Bloedspatten bij treffers |
 | `js/textures.js`    | Muur-textures, met code gegenereerd |
 | `js/sprites.js`     | Pixel-art van vijanden en spullen, als tekst |
+| `js/weaponart.js`   | Pixel-art van de wapens in je hand en het mondingsvuur |
 | `js/level.js`       | Level-grid, botsingen, deuren, zichtlijn en pathfinding |
 | `js/levels.js`      | De drie levels als tekst (teken je eigen level!) |
 | `js/raycaster.js`   | Tekent het 3D-beeld (DDA-raycasting) en de sprites |

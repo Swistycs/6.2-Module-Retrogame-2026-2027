@@ -4,7 +4,7 @@ const H = 200;              // hoogte van het scherm in pixels
 const VIEW_H = 160;         // hoogte van het 3D-beeld; daaronder zit de HUD
 const STEP = 1 / 60;        // vaste tijdstap: de game rekent 60 keer per seconde
 
-const TEX = 32;             // muur-textures zijn 32x32 pixels
+const TEX = 64;             // muur-textures zijn 64x64 pixels
 const SPR = 16;             // sprites (vijanden, spullen) zijn 16x16 pixels
 const FOV_PLANE = 0.66;     // breedte van het camera-vlak (0.66 = ongeveer 66 graden kijkhoek)
 

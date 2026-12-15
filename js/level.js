@@ -4,10 +4,14 @@
 const EXIT = 5;
 const DOOR = 9;
 const RED_DOOR = 10;
-const isDoorTile = (t) => t === DOOR || t === RED_DOOR;
+const SECRET = 11; // ziet eruit als een muur, maar schuift open als je hem gebruikt
+const isDoorTile = (t) => t === DOOR || t === RED_DOOR || t === SECRET;
 
 // Tekens in de level-tekst. Zie levels.js voor de uitleg.
-const TILE_CODES = { '#': 1, H: 2, C: 3, B: 4, E: EXIT, D: DOOR, R: RED_DOOR };
+const TILE_CODES = {
+  '#': 1, H: 2, C: 3, B: 4, E: EXIT, V: 6, I: 7, W: 8,
+  D: DOOR, R: RED_DOOR, S: SECRET,
+};
 const SPAWN_CODES = {
   c: 'crawler', g: 'gunner', b: 'brute',
   a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life',
@@ -31,7 +35,11 @@ class Level {
         if (ch === 'P') this.start = { x: x + 0.5, y: y + 0.5 };
         if (SPAWN_CODES[ch]) this.spawns.push({ kind: SPAWN_CODES[ch], x: x + 0.5, y: y + 0.5 });
         if (isDoorTile(tile)) {
-          this.doors[x + ',' + y] = { x, y, open: 0, target: 0, timer: 0, locked: tile === RED_DOOR };
+          this.doors[x + ',' + y] = {
+            x, y, open: 0, target: 0, timer: 0,
+            locked: tile === RED_DOOR,
+            secret: tile === SECRET,
+          };
         }
       }
     }
@@ -41,6 +49,7 @@ class Level {
       const d = this.doors[key];
       d.vertical = this.isWall(d.x, d.y - 1) && this.isWall(d.x, d.y + 1);
     }
+    this.totalSecrets = Object.values(this.doors).filter((d) => d.secret).length;
   }
 
   tile(x, y) {
@@ -71,6 +80,12 @@ class Level {
     if (this.tile(x, y) === EXIT) return 'exit';
     const d = this.door(x, y);
     if (!d) return null;
+    if (d.secret) {
+      if (d.target === 1) return null;
+      d.target = 1; // blijft voor altijd open
+      Sfx.secret();
+      return 'secret';
+    }
     if (d.locked) {
       if (!player.keys.red) {
         Sfx.locked();
@@ -87,7 +102,7 @@ class Level {
   // Vijanden kunnen gewone deuren openen, maar geen deuren op slot
   openDoor(x, y) {
     const d = this.door(x, y);
-    if (!d || d.locked || d.target === 1) return;
+    if (!d || d.locked || d.secret || d.target === 1) return;
     d.target = 1;
     d.timer = DOOR_OPEN_TIME;
     Sfx.door();
@@ -101,7 +116,7 @@ class Level {
       if (d.open > d.target) d.open = Math.max(d.target, d.open - DOOR_SPEED * dt);
 
       // na een tijdje vanzelf weer dicht, maar niet als er iemand in de deuropening staat
-      if (d.target === 1 && d.open === 1) {
+      if (d.target === 1 && d.open === 1 && !d.secret) {
         d.timer -= dt;
         const blocked = actors.some((a) =>
           Math.abs(a.x - (d.x + 0.5)) < 0.5 + PLAYER_RADIUS &&
@@ -128,7 +143,10 @@ class Level {
   passable(x, y) {
     const t = this.tile(x, y);
     if (t === 0) return true;
-    if (isDoorTile(t)) return !this.door(x, y).locked;
+    if (isDoorTile(t)) {
+      const d = this.door(x, y);
+      return d.secret ? d.open >= 1 : !d.locked; // vijanden kennen de geheime panelen niet
+    }
     return false;
   }
 
