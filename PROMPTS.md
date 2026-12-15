@@ -10,3 +10,11 @@ Logboek van de prompts die ik aan AI (Claude) heb gegeven tijdens het maken van 
 3. "Bouw de basis: raycaster met textures, rondlopen, schuifdeuren en een HUD. Nog niet alles in één keer."
 
 Resultaat: speelbare basis waarin je kunt rondlopen en deuren kunt openen.
+
+## Dinsdag 15 december 2026
+
+1. "Laten we nu verder gaan en zorgen dat we hem verder een groot gedeelte afmaken."
+
+Resultaat: vijanden (crawler, gunner, brute) met pathfinding, schieten en schade,
+pickups, rode sleutelkaart en deur, uitgang, drie levels, game over en highscores.
+Daarna met een testscript gecontroleerd dat alle levels uit te spelen zijn.

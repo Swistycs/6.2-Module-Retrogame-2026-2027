@@ -3,6 +3,9 @@
 Een retro first-person shooter met raycasting, gemaakt voor de module Retrogame (6.2).
 Pure HTML, CSS en JavaScript, zonder engine of framework. Speelbaar op de Arcadekast.
 
+Het ruimtestation is overgenomen door mutanten. Vecht je een weg door drie decks,
+vind de rode sleutelkaart en neem de lift naar beneden. Kom je levend uit de reactor?
+
 ## Spelen
 
 Open `index.html` in de browser. Of start een lokale server:
@@ -17,32 +20,49 @@ en ga naar http://localhost:8000
 |------------------|---------------------|----------------------|
 | Lopen / draaien  | pijltjes of WASD    | joystick / d-pad     |
 | Schieten         | Z of Ctrl           | knop A (0)           |
-| Deur openen      | X of Spatie         | knop B (1)           |
+| Gebruiken (deur, lift) | X of Spatie   | knop B (1)           |
+| Wapen wisselen   | C of Shift          | knop X (2)           |
 | Zijwaarts lopen  | Q / E               | schouderknoppen      |
 | Kaart            | M of Tab            | knop Y (3)           |
 | Start            | Enter               | Start                |
 | Volledig scherm  | F                   |                      |
 
+## Wat zit erin
+
+- 3 levels (decks), elk met een rode deur waarvoor je de sleutelkaart nodig hebt
+- 3 soorten vijanden: **crawler** (snel, bijt), **gunner** (schiet plasma), **brute** (veel health, schiet 3 tegelijk)
+- Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
+- 2 wapens: pistool en plasmageweer (automatisch vuren)
+- Pickups: munitie, medkit, sleutelkaart, datachips (punten), extra leven
+- Score met bonus voor tijd, alle vijanden en alle datachips
+- 3 levens, game over, highscorelijst met initialen (bewaard in de browser)
+- Alle graphics en geluiden worden met code gemaakt: geen plaatjes of geluidsbestanden
+
 ## Opbouw van de code
 
-| Bestand            | Wat het doet |
-|--------------------|--------------|
-| `js/config.js`     | Alle instellingen en kleine hulpfuncties |
-| `js/font.js`       | Eigen 3x5 pixelfont |
-| `js/input.js`      | Toetsenbord en gamepad samengevoegd tot acties |
-| `js/audio.js`      | Geluidseffecten, live gemaakt met de Web Audio API |
-| `js/particles.js`  | Vonken en bloed |
-| `js/textures.js`   | Muur-textures, met code gegenereerd |
-| `js/level.js`      | Level als tekst-grid, botsingen en schuifdeuren |
-| `js/raycaster.js`  | Tekent het 3D-beeld (DDA-raycasting) |
-| `js/player.js`     | Lopen, draaien, schieten, deuren gebruiken |
-| `js/hud.js`        | Wapen, statusbalk, gezichtje en minimap |
-| `js/game.js`       | Game-states en de gameloop |
+| Bestand             | Wat het doet |
+|---------------------|--------------|
+| `js/config.js`      | Alle instellingen en kleine hulpfuncties |
+| `js/font.js`        | Eigen 3x5 pixelfont |
+| `js/input.js`       | Toetsenbord en gamepad samengevoegd tot acties |
+| `js/audio.js`       | Geluidseffecten en achtergrondgebrom (Web Audio API) |
+| `js/particles.js`   | Bloedspatten bij treffers |
+| `js/textures.js`    | Muur-textures, met code gegenereerd |
+| `js/sprites.js`     | Pixel-art van vijanden en spullen, als tekst |
+| `js/level.js`       | Level-grid, botsingen, deuren, zichtlijn en pathfinding |
+| `js/levels.js`      | De drie levels als tekst (teken je eigen level!) |
+| `js/raycaster.js`   | Tekent het 3D-beeld (DDA-raycasting) en de sprites |
+| `js/enemies.js`     | Vijanden (states: idle, chase, attack, dead) en hun kogels |
+| `js/items.js`       | Pickups |
+| `js/player.js`      | Lopen, draaien, schieten, wapens, gebruiken, schade |
+| `js/hud.js`         | Wapen, statusbalk, gezichtje en minimap |
+| `js/highscores.js`  | Top 5 in localStorage |
+| `js/game.js`        | Game-states (titel, spelen, dood, level klaar, ...) en de gameloop |
 
 ## Planning week 1 (14-18 december 2026)
 
 - [x] Ma: raycaster, textures, rondlopen, schuifdeuren, HUD
-- [ ] Di: vijanden als sprites (met z-buffer achter muren verbergen)
-- [ ] Wo: schieten raakt vijanden, vijanden vallen aan, health
-- [ ] Do: pickups (munitie, health, sleutelkaart), afgesloten deuren, uitgang
-- [ ] Vr: testen op de Arcadekast, geluid, highscore, opschonen
+- [x] Di: vijanden, schieten, pickups, sleutelkaart, uitgang, 3 levels, highscores
+- [ ] Wo: zelf spelen en balans aanpassen (moeilijkheid, munitie, health)
+- [ ] Do: testen op de Arcadekast, knoppen goed zetten
+- [ ] Vr: opschonen, laatste puntjes, code doorlopen voor de uitleg

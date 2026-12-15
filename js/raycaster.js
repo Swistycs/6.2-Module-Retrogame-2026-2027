@@ -1,11 +1,12 @@
 // De raycaster: tekent het 3D-beeld.
 // Voor elke kolom pixels op het scherm schieten we één "straal" de kaart in (DDA-algoritme).
 // Hoe verder de muur, hoe korter we de kolom tekenen. Zo ontstaat diepte.
+// Daarna tekenen we de sprites (vijanden, spullen), van ver naar dichtbij.
 
 const Raycaster = {
   image: null,      // ImageData van het 3D-beeld
   buf: null,        // dezelfde pixels als Uint32Array (sneller schrijven)
-  zBuffer: null,    // afstand per kolom, later nodig om vijanden achter muren te verbergen
+  zBuffer: null,    // afstand tot de muur per kolom: sprites áchter een muur tekenen we niet
   rowColors: null,  // vaste kleuren voor plafond en vloer
 
   init(ctx) {
@@ -27,7 +28,7 @@ const Raycaster = {
     }
   },
 
-  render(ctx, player, level) {
+  render(ctx, player, level, sprites = []) {
     const buf = this.buf;
 
     // 1. plafond en vloer
@@ -43,6 +44,9 @@ const Raycaster = {
       this.zBuffer[x] = hit.dist;
       this.drawColumn(x, hit);
     }
+
+    // 3. sprites
+    this.drawSprites(player, sprites);
 
     ctx.putImageData(this.image, 0, 0);
   },
@@ -76,8 +80,8 @@ const Raycaster = {
       const tile = level.tile(mapX, mapY);
       if (tile === 0) continue;
 
-      if (tile === DOOR) {
-        const hit = this.hitDoor(level.door(mapX, mapY), px, py, rayX, rayY);
+      if (isDoorTile(tile)) {
+        const hit = this.hitDoor(level.door(mapX, mapY), tile, px, py, rayX, rayY);
         if (hit) return hit;
         continue; // straal gaat door het open stuk van de deur
       }
@@ -94,7 +98,7 @@ const Raycaster = {
   },
 
   // Deuren staan in het midden van hun tegel en schuiven opzij
-  hitDoor(door, px, py, rayX, rayY) {
+  hitDoor(door, tile, px, py, rayX, rayY) {
     let dist, along;
     if (door.vertical) {
       dist = (door.x + 0.5 - px) / rayX;   // waar raakt de straal de lijn x = midden van de tegel?
@@ -103,10 +107,10 @@ const Raycaster = {
       dist = (door.y + 0.5 - py) / rayY;
       along = px + dist * rayX - door.x;
     }
-    if (dist <= 0 || along < 0 || along >= 1) return null; // straal mist de deur binnen deze tegel
-    if (along < door.open) return null;                     // straal gaat door het open deel
+    if (!isFinite(dist) || dist <= 0 || along < 0 || along >= 1) return null; // mist de deur
+    if (along < door.open) return null;                                       // door het open deel
     const texX = Math.floor((along - door.open) * TEX);
-    return { dist, tile: DOOR, texX, side: door.vertical ? 0 : 1 };
+    return { dist, tile, texX, side: door.vertical ? 0 : 1 };
   },
 
   drawColumn(x, hit) {
@@ -128,6 +132,58 @@ const Raycaster = {
       const g = ((c >> 8) & 255) * shade;
       const b = ((c >> 16) & 255) * shade;
       buf[y * W + x] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+    }
+  },
+
+  // Waar staat punt (x, y) van de kaart op het scherm?
+  // We draaien het punt naar "camera-ruimte": depth = afstand recht vooruit, screenX = kolom op het scherm.
+  project(player, x, y) {
+    const sx = x - player.x, sy = y - player.y;
+    const invDet = 1 / (player.planeX * player.dirY - player.dirX * player.planeY);
+    const tx = invDet * (player.dirY * sx - player.dirX * sy);
+    const depth = invDet * (-player.planeY * sx + player.planeX * sy);
+    return { screenX: (W / 2) * (1 + tx / depth), depth };
+  },
+
+  // Elke sprite: { x, y, tex, scale, float (zweeft in het midden), bright (geen schaduw), tint (wit oplichten) }
+  drawSprites(player, sprites) {
+    const visible = [];
+    for (const s of sprites) {
+      const p = this.project(player, s.x, s.y);
+      if (p.depth > 0.15) visible.push({ s, p });
+    }
+    visible.sort((a, b) => b.p.depth - a.p.depth); // ver weg eerst, dichtbij eroverheen
+    for (const { s, p } of visible) this.drawSprite(s, p);
+  },
+
+  drawSprite(s, p) {
+    const buf = this.buf;
+    const size = (VIEW_H / p.depth) * (s.scale || 1);
+    const floorY = VIEW_H / 2 + VIEW_H / (2 * p.depth); // waar de vloer op deze afstand zit
+    const top = s.float ? VIEW_H / 2 - size / 2 : floorY - size;
+    const left = p.screenX - size / 2;
+
+    const x0 = Math.max(0, Math.floor(left)), x1 = Math.min(W, Math.ceil(left + size));
+    const y0 = Math.max(0, Math.floor(top)), y1 = Math.min(VIEW_H, Math.ceil(top + size));
+    const shade = s.bright ? 1 : clamp(1.3 - p.depth / 9, 0.12, 1);
+
+    for (let x = x0; x < x1; x++) {
+      if (p.depth >= this.zBuffer[x]) continue; // muur staat ervoor
+      const texX = Math.floor(((x - left) / size) * SPR);
+      if (texX < 0 || texX >= SPR) continue;
+      for (let y = y0; y < y1; y++) {
+        const texY = Math.floor(((y - top) / size) * SPR);
+        if (texY < 0 || texY >= SPR) continue;
+        const c = s.tex[texY * SPR + texX];
+        if (!c) continue; // doorzichtig
+        let r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255;
+        if (s.tint) {
+          r = (r + 255) >> 1; g = (g + 255) >> 1; b = (b + 255) >> 1;
+        } else {
+          r *= shade; g *= shade; b *= shade;
+        }
+        buf[y * W + x] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      }
     }
   },
 };

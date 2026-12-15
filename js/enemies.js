@@ -1,0 +1,198 @@
+// Vijanden en hun kogels.
+//
+// Elke vijand heeft een "state" (toestand):
+//   idle   = staat stil tot hij je ziet of hoort
+//   chase  = komt op je af (rechtstreeks als hij je ziet, anders via pathfinding)
+//   attack = haalt uit; na een korte "windup" volgt de aanval
+//   dead   = ligt op de grond
+// Na een treffer is hij heel even van slag (painTimer).
+
+const ENEMY_TYPES = {
+  crawler: {
+    hp: 30, speed: 2.0, scale: 0.8, score: 100,
+    attack: 'bite', range: 0.9, damage: [6, 12], cooldown: 0.7, windup: 0.25,
+  },
+  gunner: {
+    hp: 45, speed: 1.3, scale: 0.85, score: 200,
+    attack: 'shoot', range: 8, damage: [8, 14], cooldown: 1.6, windup: 0.45,
+    keepDistance: 3.5, shots: 1,
+  },
+  brute: {
+    hp: 260, speed: 0.9, scale: 1.0, score: 1000,
+    attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
+    keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
+  },
+};
+
+class Enemy {
+  constructor(type, x, y) {
+    this.type = type;
+    this.def = ENEMY_TYPES[type];
+    this.x = x;
+    this.y = y;
+    this.hp = this.def.hp;
+    this.state = 'idle';
+    this.attackTimer = 0;
+    this.cooldown = rand(0.3, 1.2);
+    this.painTimer = 0;
+    this.anim = rand(0, 1);
+    this.next = null;     // volgende tegel op het pad naar de speler
+    this.pathTimer = 0;
+    this.stuck = 0;       // even pathfinding gebruiken als rechtdoor lopen niet lukt
+  }
+
+  get alive() {
+    return this.state !== 'dead';
+  }
+
+  alert() {
+    if (this.state !== 'idle') return;
+    this.state = 'chase';
+    Sfx.alert(this.type);
+  }
+
+  hurt(damage, game) {
+    if (!this.alive) return;
+    this.hp -= damage;
+    if (this.hp <= 0) {
+      this.state = 'dead';
+      Sfx.enemyDie();
+      game.onEnemyKilled(this);
+      return;
+    }
+    this.painTimer = 0.18;
+    // een treffer onderbreekt de aanval, behalve bij de brute
+    if (this.state === 'attack' && this.type !== 'brute') this.state = 'chase';
+    this.alert();
+    Sfx.enemyPain();
+  }
+
+  update(dt, game) {
+    if (!this.alive) return;
+    const p = game.player, level = game.level, def = this.def;
+    this.anim += dt;
+    this.painTimer -= dt;
+    this.cooldown -= dt;
+    this.stuck -= dt;
+
+    const d = Math.hypot(p.x - this.x, p.y - this.y);
+    const sees = d < 14 && level.lineOfSight(this.x, this.y, p.x, p.y);
+
+    if (this.state === 'idle') {
+      if (sees && d < 10) this.alert();
+      return;
+    }
+    if (this.painTimer > 0) return;
+
+    if (this.state === 'attack') {
+      this.attackTimer -= dt;
+      if (this.attackTimer <= 0) {
+        this.doAttack(game, d, sees);
+        this.state = 'chase';
+        this.cooldown = def.cooldown * rand(0.8, 1.3);
+      }
+      return;
+    }
+
+    // chase: aanvallen als dat kan
+    const range = def.meleeRange && d < def.meleeRange ? def.meleeRange : def.range;
+    if (sees && d < range && this.cooldown <= 0) {
+      this.state = 'attack';
+      this.attackTimer = def.windup;
+      return;
+    }
+
+    // anders bewegen
+    if (sees && this.stuck <= 0) {
+      if (d < Math.max(0.8, def.keepDistance || 0)) return; // dichtbij genoeg
+      this.moveToward(p.x, p.y, dt, level);
+    } else {
+      this.pathTimer -= dt;
+      if (this.pathTimer <= 0 || !this.next) {
+        this.next = level.nextStep(Math.floor(this.x), Math.floor(this.y), Math.floor(p.x), Math.floor(p.y));
+        this.pathTimer = 0.25;
+      }
+      if (!this.next) return;
+      if (isDoorTile(level.tile(this.next.x, this.next.y))) level.openDoor(this.next.x, this.next.y);
+      this.moveToward(this.next.x + 0.5, this.next.y + 0.5, dt, level);
+    }
+  }
+
+  doAttack(game, d, sees) {
+    const def = this.def, p = game.player;
+
+    // aanval van dichtbij (bijten of slaan)
+    if (def.attack === 'bite' || (def.meleeRange && d < def.meleeRange)) {
+      const reach = (def.meleeRange || def.range) + 0.35;
+      const dmg = def.meleeDamage || def.damage;
+      if (d < reach) {
+        Sfx.bite();
+        p.hurt(randInt(dmg[0], dmg[1]), game);
+      }
+      return;
+    }
+
+    // schieten: één of meer plasmaballen in een waaier
+    if (!sees) return;
+    const base = Math.atan2(p.y - this.y, p.x - this.x);
+    for (let i = 0; i < def.shots; i++) {
+      const angle = base + (i - (def.shots - 1) / 2) * 0.2 + rand(-0.04, 0.04);
+      game.projectiles.push(new Projectile(this.x, this.y, angle, def.damage));
+    }
+    Sfx.enemyShoot();
+  }
+
+  moveToward(tx, ty, dt, level) {
+    const dx = tx - this.x, dy = ty - this.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.05) {
+      this.pathTimer = 0; // tegel bereikt: meteen de volgende stap zoeken
+      return;
+    }
+    const step = this.def.speed * dt;
+    const mx = (dx / len) * step, my = (dy / len) * step;
+    const oldX = this.x, oldY = this.y;
+    if (!blockedAt(this.x + mx, this.y, ENEMY_RADIUS, level)) this.x += mx;
+    if (!blockedAt(this.x, this.y + my, ENEMY_RADIUS, level)) this.y += my;
+    if (Math.abs(this.x - oldX) + Math.abs(this.y - oldY) < step * 0.3) this.stuck = 0.6;
+  }
+
+  sprite() {
+    const art = SPRITES[this.type];
+    let tex = art.walk[0];
+    if (this.state === 'dead') tex = art.dead;
+    else if (this.state === 'attack') tex = art.attack;
+    else if (this.state === 'chase') tex = art.walk[Math.floor(this.anim * 5) % 2];
+    return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.painTimer > 0 };
+  }
+}
+
+// Plasmabal van een vijand: vliegt rechtdoor tot hij een muur of de speler raakt
+class Projectile {
+  constructor(x, y, angle, damage) {
+    this.x = x;
+    this.y = y;
+    this.vx = Math.cos(angle) * 5;
+    this.vy = Math.sin(angle) * 5;
+    this.damage = damage;
+    this.alive = true;
+  }
+
+  update(dt, game) {
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    if (game.level.isSolid(this.x, this.y)) {
+      this.alive = false;
+      return;
+    }
+    const p = game.player;
+    if (Math.hypot(p.x - this.x, p.y - this.y) < 0.35) {
+      this.alive = false;
+      p.hurt(randInt(this.damage[0], this.damage[1]), game);
+    }
+  }
+
+  sprite() {
+    return { x: this.x, y: this.y, tex: SPRITES.plasma, scale: 0.4, float: true, bright: true };
+  }
+}

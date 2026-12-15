@@ -4,15 +4,22 @@ const H = 200;              // hoogte van het scherm in pixels
 const VIEW_H = 160;         // hoogte van het 3D-beeld; daaronder zit de HUD
 const STEP = 1 / 60;        // vaste tijdstap: de game rekent 60 keer per seconde
 
-const TEX = 32;             // textures zijn 32x32 pixels
+const TEX = 32;             // muur-textures zijn 32x32 pixels
+const SPR = 16;             // sprites (vijanden, spullen) zijn 16x16 pixels
 const FOV_PLANE = 0.66;     // breedte van het camera-vlak (0.66 = ongeveer 66 graden kijkhoek)
 
 const MOVE_SPEED = 2.6;     // tegels per seconde
 const TURN_SPEED = 2.4;     // radialen per seconde
 const PLAYER_RADIUS = 0.22; // hoe "dik" de speler is voor botsingen
+const ENEMY_RADIUS = 0.25;
+const PICKUP_RANGE = 0.6;   // hoe dichtbij je moet zijn om iets op te pakken
 
 const DOOR_SPEED = 1.8;     // hoe snel een deur open/dicht schuift
 const DOOR_OPEN_TIME = 4;   // seconden dat een deur open blijft
+
+const START_LIVES = 3;
+const START_AMMO = 16;
+const MAX_AMMO = 99;
 
 const COLORS = {
   text: '#ffffff',
@@ -20,8 +27,10 @@ const COLORS = {
   hudLine: '#3a4466',
   accent: '#ffd23f',
   red: '#e43b44',
+  dim: '#7d88b0',
 };
 
 // Kleine hulpfuncties
 const rand = (min, max) => min + Math.random() * (max - min);
+const randInt = (min, max) => Math.floor(rand(min, max + 1));
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));

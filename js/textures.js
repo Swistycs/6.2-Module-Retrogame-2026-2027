@@ -79,6 +79,30 @@ const TEXTURES = {
     return metalPixel(x, y);
   }),
 
+  // 5: uitgang (lift naar het volgende deck): groen paneel met een pijl omhoog
+  5: makeTexture((x, y) => {
+    if (x >= 6 && x <= 25 && y >= 5 && y <= 26) {
+      if (x === 6 || x === 25 || y === 5 || y === 26) return [60, 200, 90];
+      const dx = Math.abs(x - 15.5);
+      const tip = y >= 9 && y <= 16 && dx < y - 8.5;   // driehoek
+      const shaft = y > 16 && y <= 22 && dx < 2.5;      // steel
+      if (tip || shaft) return [90, 255, 130];
+      return [8, 40 + hash(x, y, 11) * 15, 18];
+    }
+    return metalPixel(x, y);
+  }),
+
+  // 10: rode deur (alleen open met de rode sleutelkaart)
+  10: makeTexture((x, y) => {
+    const n = hash(x, y, 12) * 12;
+    if (y >= 28) return ((x + y) >> 1) & 1 ? [200, 30, 30] : [25, 25, 25];
+    if (x === 0 || x === 31) return [60, 30, 35];
+    if (x >= 10 && x <= 21 && y >= 6 && y <= 12) return [120 + n * 3, 10, 15];
+    if (y >= 16 && y <= 19) return [170 + n, 25, 30];
+    if (y % 8 === 0) return [70, 50, 58];
+    return [92 + n, 72 + n, 80 + n];
+  }),
+
   // 9: schuifdeur
   9: makeTexture((x, y) => {
     const n = hash(x, y, 10) * 12;

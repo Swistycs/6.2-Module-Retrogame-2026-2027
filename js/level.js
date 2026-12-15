@@ -1,29 +1,17 @@
-// Levels worden getekend als tekst. Elk teken is één tegel:
-//   .  = vloer          P = startpositie speler (kijkt naar rechts)
-//   #  = metaal         H = waarschuwingsstrepen
-//   C  = computer       B = bloed
-//   D  = schuifdeur (moet tussen twee muren staan)
-const LEVEL_1 = [
-  '########################',
-  '#......#.........#.....#',
-  '#..P...#.........#.....#',
-  '#......D.........D.....#',
-  '#......#.........#.....#',
-  '##H#D###CCC.CCC###..####',
-  '#......#.........#.....#',
-  '#......#.........B.....#',
-  '#......#....#....#.....#',
-  '#......D....#....D.....#',
-  '#......#....#....#.....#',
-  '##H###D####.#######D####',
-  '#........B..#..........#',
-  '#...........D..........#',
-  '#........B..#..........#',
-  '########################',
-];
+// Een level: het grid met muren, de deuren, en waar vijanden en spullen beginnen.
 
-const TILE_CODES = { '.': 0, P: 0, '#': 1, H: 2, C: 3, B: 4, D: 9 };
+// Tegelcodes in het grid (0 = vloer, de rest is een muur of deur)
+const EXIT = 5;
 const DOOR = 9;
+const RED_DOOR = 10;
+const isDoorTile = (t) => t === DOOR || t === RED_DOOR;
+
+// Tekens in de level-tekst. Zie levels.js voor de uitleg.
+const TILE_CODES = { '#': 1, H: 2, C: 3, B: 4, E: EXIT, D: DOOR, R: RED_DOOR };
+const SPAWN_CODES = {
+  c: 'crawler', g: 'gunner', b: 'brute',
+  a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life',
+};
 
 class Level {
   constructor(rows) {
@@ -31,15 +19,20 @@ class Level {
     this.width = rows[0].length;
     this.grid = [];
     this.doors = {};
+    this.spawns = [];
     this.start = { x: 1.5, y: 1.5 };
 
     for (let y = 0; y < this.height; y++) {
       this.grid.push([]);
       for (let x = 0; x < this.width; x++) {
         const ch = rows[y][x];
-        this.grid[y].push(TILE_CODES[ch] ?? 0);
+        const tile = TILE_CODES[ch] ?? 0;
+        this.grid[y].push(tile);
         if (ch === 'P') this.start = { x: x + 0.5, y: y + 0.5 };
-        if (ch === 'D') this.doors[x + ',' + y] = { x, y, open: 0, target: 0, timer: 0 };
+        if (SPAWN_CODES[ch]) this.spawns.push({ kind: SPAWN_CODES[ch], x: x + 0.5, y: y + 0.5 });
+        if (isDoorTile(tile)) {
+          this.doors[x + ',' + y] = { x, y, open: 0, target: 0, timer: 0, locked: tile === RED_DOOR };
+        }
       }
     }
 
@@ -57,44 +50,62 @@ class Level {
 
   isWall(x, y) {
     const t = this.tile(x, y);
-    return t !== 0 && t !== DOOR;
+    return t !== 0 && !isDoorTile(t);
   }
 
   door(x, y) {
     return this.doors[x + ',' + y];
   }
 
-  // Kan de speler op deze plek staan?
+  // Is dit punt (in tegels, met komma's) massief? Deuren pas niet meer als ze bijna open zijn.
   isSolid(x, y) {
     const tx = Math.floor(x), ty = Math.floor(y);
     const t = this.tile(tx, ty);
     if (t === 0) return false;
-    if (t === DOOR) return this.door(tx, ty).open < 0.9;
+    if (isDoorTile(t)) return this.door(tx, ty).open < 0.9;
     return true;
   }
 
-  // Speler drukt op "gebruiken" bij tegel (x, y)
-  use(x, y) {
+  // De speler drukt op "gebruiken" bij tegel (x, y)
+  use(x, y, player) {
+    if (this.tile(x, y) === EXIT) return 'exit';
     const d = this.door(x, y);
-    if (!d) return false;
-    d.target = d.target ? 0 : 1;
+    if (!d) return null;
+    if (d.locked) {
+      if (!player.keys.red) {
+        Sfx.locked();
+        return 'locked';
+      }
+      d.locked = false; // met de sleutel blijft hij voortaan open te maken
+    }
+    if (d.target === 0) Sfx.door();
+    d.target = 1;
+    d.timer = DOOR_OPEN_TIME;
+    return 'door';
+  }
+
+  // Vijanden kunnen gewone deuren openen, maar geen deuren op slot
+  openDoor(x, y) {
+    const d = this.door(x, y);
+    if (!d || d.locked || d.target === 1) return;
+    d.target = 1;
     d.timer = DOOR_OPEN_TIME;
     Sfx.door();
-    return true;
   }
 
-  update(dt, player) {
+  // actors = iedereen die in een deuropening kan staan (speler en vijanden)
+  update(dt, actors) {
     for (const key in this.doors) {
       const d = this.doors[key];
-      // schuif richting het doel
       if (d.open < d.target) d.open = Math.min(d.target, d.open + DOOR_SPEED * dt);
       if (d.open > d.target) d.open = Math.max(d.target, d.open - DOOR_SPEED * dt);
 
-      // na een tijdje vanzelf weer dicht, maar niet als de speler in de deuropening staat
+      // na een tijdje vanzelf weer dicht, maar niet als er iemand in de deuropening staat
       if (d.target === 1 && d.open === 1) {
         d.timer -= dt;
-        const blocked = Math.abs(player.x - (d.x + 0.5)) < 0.5 + PLAYER_RADIUS &&
-                        Math.abs(player.y - (d.y + 0.5)) < 0.5 + PLAYER_RADIUS;
+        const blocked = actors.some((a) =>
+          Math.abs(a.x - (d.x + 0.5)) < 0.5 + PLAYER_RADIUS &&
+          Math.abs(a.y - (d.y + 0.5)) < 0.5 + PLAYER_RADIUS);
         if (d.timer <= 0 && !blocked) {
           d.target = 0;
           Sfx.door();
@@ -102,4 +113,59 @@ class Level {
       }
     }
   }
+
+  // Kun je in een rechte lijn van a naar b kijken? We lopen in kleine stapjes langs de lijn.
+  lineOfSight(ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay;
+    const steps = Math.ceil(Math.hypot(dx, dy) / 0.1);
+    for (let i = 1; i < steps; i++) {
+      if (this.isSolid(ax + (dx * i) / steps, ay + (dy * i) / steps)) return false;
+    }
+    return true;
+  }
+
+  // Kan een vijand over deze tegel lopen? (deuren die niet op slot zitten gaan vanzelf open)
+  passable(x, y) {
+    const t = this.tile(x, y);
+    if (t === 0) return true;
+    if (isDoorTile(t)) return !this.door(x, y).locked;
+    return false;
+  }
+
+  // Pathfinding met breadth-first search (BFS):
+  // zoek vanaf de vijand tegel voor tegel naar buiten tot we de speler vinden,
+  // loop dan het pad terug en geef de eerste stap.
+  nextStep(fromX, fromY, toX, toY) {
+    const w = this.width;
+    const start = fromY * w + fromX;
+    const goal = toY * w + toX;
+    if (start === goal) return null;
+
+    const cameFrom = new Int32Array(w * this.height).fill(-1);
+    cameFrom[start] = start;
+    const queue = [start];
+    for (let i = 0; i < queue.length; i++) {
+      const cur = queue[i];
+      if (cur === goal) break;
+      const cx = cur % w, cy = Math.floor(cur / w);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx, ny = cy + dy;
+        const n = ny * w + nx;
+        if (!this.passable(nx, ny) || cameFrom[n] !== -1) continue;
+        cameFrom[n] = cur;
+        queue.push(n);
+      }
+    }
+    if (cameFrom[goal] === -1) return null; // geen pad gevonden
+
+    let step = goal;
+    while (cameFrom[step] !== start) step = cameFrom[step];
+    return { x: step % w, y: Math.floor(step / w) };
+  }
+}
+
+// Botst een rondje met straal r op positie (x, y) ergens tegenaan? (we checken de 4 hoeken)
+function blockedAt(x, y, r, level) {
+  return level.isSolid(x - r, y - r) || level.isSolid(x + r, y - r) ||
+         level.isSolid(x - r, y + r) || level.isSolid(x + r, y + r);
 }

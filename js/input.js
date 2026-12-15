@@ -15,6 +15,7 @@ const Input = {
     use: ['KeyX', 'Space', 'KeyK'],
     strafeLeft: ['KeyQ'],
     strafeRight: ['KeyE'],
+    weapon: ['KeyC', 'ShiftLeft'],
     map: ['KeyM', 'Tab'],
     start: ['Enter', 'Digit1'],
   },
@@ -53,12 +54,19 @@ const Input = {
       if (btn(12)) s.up = true;
       if (btn(13)) s.down = true;
       if (btn(0)) s.fire = true;
-      if (btn(1) || btn(2)) s.use = true;
+      if (btn(1)) s.use = true;
+      if (btn(2)) s.weapon = true;
       if (btn(4)) s.strafeLeft = true;
       if (btn(5)) s.strafeRight = true;
       if (btn(3)) s.map = true;
       if (btn(9) || btn(8)) s.start = true;
     }
+
+    // Analoge stick ver genoeg uitgeslagen telt ook als richting (handig in menu's)
+    if (s.ax < -0.6) s.left = true;
+    if (s.ax > 0.6) s.right = true;
+    if (s.ay < -0.6) s.up = true;
+    if (s.ay > 0.6) s.down = true;
 
     // Richtingtoetsen winnen van de analoge stick
     if (s.left) s.ax = -1;
