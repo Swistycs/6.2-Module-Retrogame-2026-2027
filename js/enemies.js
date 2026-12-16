@@ -32,7 +32,7 @@ class Enemy {
     this.def = ENEMY_TYPES[type];
     this.x = x;
     this.y = y;
-    this.hp = this.def.hp;
+    this.hp = Math.round(this.def.hp * Game.difficulty.hp);
     this.state = 'idle';
     this.attackTimer = 0;
     this.cooldown = rand(0.3, 1.2);

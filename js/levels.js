@@ -17,6 +17,12 @@
 const LEVELS = [
   {
     name: 'DECK 1 - HANGAR',
+    briefing: [
+      'DE NOODLANDING IS MISLUKT.',
+      'HUURLINGEN DOORZOEKEN DE HANGAR NAAR OVERLEVENDEN.',
+      'VIND DE RODE SLEUTELKAART, OPEN DE RODE DEUR',
+      'EN NEEM DE LIFT NAAR HET LABORATORIUM.',
+    ],
     par: 100, // seconden; sneller = bonus
     map: [
       '##WW####WWW######WW#####',
@@ -42,6 +48,12 @@ const LEVELS = [
   },
   {
     name: 'DECK 2 - LABORATORIUM',
+    briefing: [
+      'IN HET LAB IS HET ALLEMAAL BEGONNEN.',
+      'OFFICIEREN WISSEN HIER DE LAATSTE BEWIJZEN.',
+      'PAS OP: ER LOOPT EEN HEAVY ROND.',
+      'MET HET PLASMAGEWEER HEB JE EEN KANS.',
+    ],
     par: 150,
     map: [
       '#####WWW####WWWW#######WWW##',
@@ -69,6 +81,12 @@ const LEVELS = [
   },
   {
     name: 'DECK 3 - REACTOR',
+    briefing: [
+      'DE REACTOR STAAT OP SCHERP.',
+      'ACHTER DE LAATSTE LIFT LIGT DE ONTSNAPPINGSCAPSULE.',
+      'TWEE HEAVIES BEWAKEN DE WEG.',
+      'DIT IS JE LAATSTE KANS. GA!',
+    ],
     par: 200,
     map: [
       '####IIII####IIIIIII#####IIII',

@@ -1,8 +1,10 @@
 // Hoofdbestand: game-states, de gameloop en het schalen van het scherm.
 //
 // States (schermen) van de game:
-//   title      titelscherm, wisselt af met de highscores
+//   menu       hoofdmenu en alle submenu's (zie menu.js)
+//   briefing   missietekst voor het begin van een deck
 //   play       spelen
+//   paused     pauzemenu over het spel heen
 //   dying      je bent dood: het scherm kleurt rood
 //   levelDone  deck gehaald: score-overzicht
 //   gameover   alle levens op
@@ -16,7 +18,8 @@ canvas.height = H;
 ctx.imageSmoothingEnabled = false; // vergrote pixel-art scherp houden
 
 const Game = {
-  state: 'title',
+  state: 'menu',
+  difficulty: DIFFICULTIES[1],
   time: 0,        // totale tijd, voor knipperen en animaties
   stateTime: 0,   // hoe lang we al in de huidige state zitten
   levelIndex: 0,
@@ -39,12 +42,13 @@ const Game = {
     this.stateTime = 0;
   },
 
-  newGame() {
+  newGame(startDeck = 0) {
     this.player = new Player();
-    this.loadLevel(0);
+    this.loadLevel(startDeck);
   },
 
-  loadLevel(index) {
+  // briefing = eerst de missietekst laten zien (niet na doodgaan)
+  loadLevel(index, briefing = true) {
     this.levelIndex = index;
     const data = LEVELS[index];
     this.level = new Level(data.map);
@@ -69,9 +73,31 @@ const Game = {
     };
     this.scoreAtLevelStart = this.player.score;
     Particles.clear();
+    if (briefing) this.setState('briefing');
+    else this.startLevel();
+  },
+
+  startLevel() {
     this.setState('play');
-    this.message(data.name, 3);
+    this.message(LEVELS[this.levelIndex].name, 3);
     Sfx.startAmbient();
+  },
+
+  pause() {
+    this.state = 'paused';
+    Menu.index = 0;
+    Sfx.stopAmbient();
+  },
+
+  resume() {
+    this.state = 'play'; // geen setState: dan komt de fade-in niet opnieuw
+    Sfx.startAmbient();
+  },
+
+  quitToMenu() {
+    Sfx.stopAmbient();
+    this.setState('menu');
+    Menu.open('main');
   },
 
   message(text, time = 2) {
@@ -137,6 +163,7 @@ const Game = {
     if (s.chips === s.totalChips) this.bonus += 1000;
     if (s.secrets === s.totalSecrets) this.bonus += 1000;
     this.player.score += this.bonus;
+    Progress.unlock(this.levelIndex + 1); // volgend deck is nu ook te kiezen in het menu
     Sfx.stopAmbient();
     Sfx.levelDone();
     this.setState('levelDone');
@@ -154,7 +181,7 @@ const Game = {
       this.nameEntry = { letters: [0, 0, 0], pos: 0 };
       this.setState('enterName');
     } else {
-      this.setState('title');
+      this.quitToMenu();
     }
   },
 
@@ -166,12 +193,20 @@ const Game = {
     const confirm = Input.pressed('start') || Input.pressed('fire');
 
     switch (this.state) {
-      case 'title':
-        if (confirm) this.newGame();
+      case 'menu':
+        Menu.update(dt);
+        break;
+
+      case 'briefing':
+        if (this.stateTime > 0.5 && confirm) this.startLevel();
         break;
 
       case 'play':
         this.updatePlay(dt);
+        break;
+
+      case 'paused':
+        Menu.updatePause();
         break;
 
       case 'dying':
@@ -184,7 +219,7 @@ const Game = {
           } else {
             p.score = this.scoreAtLevelStart; // punten van dit deck tellen niet
             p.resetLoadout();
-            this.loadLevel(this.levelIndex);
+            this.loadLevel(this.levelIndex, false);
           }
         }
         break;
@@ -209,6 +244,7 @@ const Game = {
 
   updatePlay(dt) {
     this.stats.time += dt;
+    if (Input.pressed('pause') || Input.pressed('start')) return this.pause();
     if (Input.pressed('map')) this.showMap = !this.showMap;
 
     this.player.update(dt, this);
@@ -247,8 +283,8 @@ const Game = {
         const name = n.letters.map((i) => String.fromCharCode(65 + i)).join('');
         Highscores.add(name, this.player.score, this.levelIndex + 1);
         Sfx.pickup();
-        this.setState('title');
-        this.stateTime = 6; // meteen de highscorelijst laten zien
+        this.setState('menu');
+        Menu.open('scores'); // meteen de highscorelijst laten zien
       }
     }
   },
@@ -257,7 +293,11 @@ const Game = {
 
   draw() {
     switch (this.state) {
-      case 'title': return this.drawTitle();
+      case 'menu': return Menu.draw();
+      case 'briefing': return this.drawBriefing();
+      case 'paused':
+        this.drawPlay();
+        return Menu.drawPause();
       case 'enterName': return this.drawNameEntry();
       case 'gameover':
       case 'victory': return this.drawEnd();
@@ -274,7 +314,7 @@ const Game = {
     Raycaster.render(ctx, this.player, this.level, sprites);
     Particles.draw(ctx);
 
-    if (this.state === 'play' || this.state === 'levelDone') {
+    if (this.state === 'play' || this.state === 'paused' || this.state === 'levelDone') {
       // schermschudden: verschuif alleen het wapen, het 3D-beeld staat via putImageData vast
       ctx.save();
       ctx.translate(Math.round(rand(-1, 1) * this.shake), Math.round(rand(-1, 1) * this.shake));
@@ -354,30 +394,19 @@ const Game = {
     ctx.fillRect(0, 0, W, H);
   },
 
-  drawTitle() {
-    this.drawBackground(160, 20, 30); // rode noodverlichting die langzaam pulseert
-
-    const page = Math.floor(this.stateTime / 6) % 2;
-    if (page === 0) {
-      drawText(ctx, 'DEAD', W / 2, 34, COLORS.red, 6, 'center');
-      drawText(ctx, 'STATION', W / 2, 70, COLORS.text, 5, 'center');
-      drawText(ctx, 'HET BEDRIJF RUIMT ALLE GETUIGEN OP', W / 2, 110, COLORS.dim, 1, 'center');
-    } else {
-      drawText(ctx, 'HIGHSCORES', W / 2, 20, COLORS.accent, 3, 'center');
-      Highscores.list.forEach((h, i) => {
-        const y = 52 + i * 16;
-        const color = i === 0 ? COLORS.accent : COLORS.text;
-        drawText(ctx, `${i + 1}. ${h.name}`, 56, y, color, 2);
-        drawText(ctx, String(h.score), 236, y, color, 2, 'right');
-        drawText(ctx, 'DECK ' + h.deck, 248, y + 3, COLORS.dim, 1);
-      });
+  drawBriefing() {
+    this.drawBackground(160, 20, 30);
+    const level = LEVELS[this.levelIndex];
+    drawText(ctx, 'MISSIE ' + (this.levelIndex + 1), W / 2, 24, COLORS.dim, 1, 'center');
+    drawText(ctx, level.name.replace(/^DECK \d+ - /, ''), W / 2, 36, COLORS.accent, 3, 'center');
+    level.briefing.forEach((line, i) => {
+      // tekst verschijnt regel voor regel, als een bericht dat binnenkomt
+      if (this.stateTime > 0.3 + i * 0.4) drawText(ctx, line, W / 2, 76 + i * 12, COLORS.text, 1, 'center');
+    });
+    drawText(ctx, 'MOEILIJKHEID: ' + this.difficulty.name, W / 2, 140, COLORS.dim, 1, 'center');
+    if (this.stateTime > 0.5 && Math.floor(this.time * 2) % 2 === 0) {
+      drawText(ctx, 'DRUK OP START', W / 2, 166, COLORS.accent, 2, 'center');
     }
-
-    if (Math.floor(this.time * 2) % 2 === 0) {
-      drawText(ctx, 'PRESS START', W / 2, 140, COLORS.accent, 2, 'center');
-    }
-    drawText(ctx, 'JOYSTICK: LOPEN  A: SCHIETEN  B: GEBRUIKEN  C: WAPEN', W / 2, 176, '#5b647f', 1, 'center');
-    drawText(ctx, 'M: KAART  F: VOLLEDIG SCHERM', W / 2, 186, '#5b647f', 1, 'center');
   },
 
   drawEnd() {
@@ -448,4 +477,10 @@ function frame(now) {
 Input.init();
 Raycaster.init(ctx);
 Highscores.load();
+Progress.load();
+try {
+  Sfx.muted = localStorage.getItem('dead-station-muted') === '1';
+} catch (e) {
+  // geen opslag beschikbaar
+}
 requestAnimationFrame(frame);

@@ -24,11 +24,15 @@ en ga naar http://localhost:8000
 | Wapen wisselen   | C of Shift          | knop X (2)           |
 | Zijwaarts lopen  | Q / E               | schouderknoppen      |
 | Kaart            | M of Tab            | knop Y (3)           |
-| Start            | Enter               | Start                |
+| Start / OK       | Enter               | Start                |
+| Pauze            | Esc of P            | Start                |
 | Volledig scherm  | F                   |                      |
 
 ## Wat zit erin
 
+- Hoofdmenu met de 3D-wereld op de achtergrond: nieuw spel, missie kiezen, uitleg, highscores, geluid, credits
+- 4 moeilijkheden, briefing voor elk deck en een pauzemenu (Esc of P)
+- Gehaalde decks kun je later opnieuw kiezen (bewaard in de browser)
 - 3 levels (decks), elk met een rode deur waarvoor je de sleutelkaart nodig hebt
 - Geheime panelen: muren die je kunt openschuiven, met een bonuskamer erachter
 - Gedetailleerde 64x64 textures: panelen, computers, ventilatie, leidingen, ramen met uitzicht op de ruimte
@@ -64,6 +68,7 @@ en ga naar http://localhost:8000
 | `js/player.js`      | Lopen, draaien, schieten, wapens, gebruiken, schade |
 | `js/hud.js`         | Wapen, statusbalk, gezichtje en minimap |
 | `js/highscores.js`  | Top 5 in localStorage |
+| `js/menu.js`        | Hoofdmenu, missie- en moeilijkheidskeuze, uitleg, credits en pauzemenu |
 | `js/game.js`        | Game-states (titel, spelen, dood, level klaar, ...) en de gameloop |
 
 ## Planning week 1 (14-18 december 2026)

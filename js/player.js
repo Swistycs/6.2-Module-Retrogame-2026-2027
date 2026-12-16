@@ -16,7 +16,7 @@ class Player {
   // Wat je hebt bij de start (en na doodgaan)
   resetLoadout() {
     this.health = 100;
-    this.ammo = START_AMMO;
+    this.ammo = Math.round(START_AMMO * Game.difficulty.ammo);
     this.hasRifle = false;
     this.weapon = 'pistol';
   }
@@ -106,6 +106,7 @@ class Player {
 
   hurt(damage, game) {
     if (game.state !== 'play') return;
+    damage = Math.max(1, Math.round(damage * game.difficulty.damage)); // moeilijkheid
     this.health = Math.max(0, this.health - damage);
     this.hurtTimer = 0.4;
     game.flashScreen('#ff0000', 0.35);

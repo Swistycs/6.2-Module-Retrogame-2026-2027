@@ -18,6 +18,16 @@ const PICKUP_RANGE = 0.6;   // hoe dichtbij je moet zijn om iets op te pakken
 const DOOR_SPEED = 1.8;     // hoe snel een deur open/dicht schuift
 const DOOR_OPEN_TIME = 4;   // seconden dat een deur open blijft
 
+// Moeilijkheden: damage = hoeveel schade jij krijgt, hp = hoe sterk vijanden zijn, ammo = munitie
+const DIFFICULTIES = [
+  { name: 'IK WIL GEWOON OVERLEVEN', info: 'VIJANDEN DOEN WEINIG SCHADE', damage: 0.5, hp: 0.75, ammo: 1.5 },
+  { name: 'IK KAN WEL WAT HEBBEN', info: 'ZOALS HET BEDOELD IS', damage: 1, hp: 1, ammo: 1 },
+  { name: 'KOM MAAR OP', info: 'STERKERE VIJANDEN, MINDER MUNITIE', damage: 1.4, hp: 1.25, ammo: 0.8 },
+  { name: 'IK BEN ZELF DE NACHTMERRIE', info: 'ELK SCHOT KAN JE LAATSTE ZIJN', damage: 2, hp: 1.5, ammo: 0.6 },
+];
+
+const MAKER = 'SEM'; // naam in de credits
+
 const START_LIVES = 3;
 const START_AMMO = 16;
 const MAX_AMMO = 99;

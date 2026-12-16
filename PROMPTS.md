@@ -34,3 +34,11 @@ sterfanimatie voor vijanden (ze zakken in elkaar).
 
 Resultaat: sprites 2x scherper met Scale2x plus omlijning en schaduw, metalen HUD,
 alle mutanten vervangen door huurlingen (officier, soldaat, heavy).
+
+## Woensdag 16 december 2026
+
+1. "Laten we nog een main menu maken met ook levels en met dat soort teksten."
+
+Resultaat: hoofdmenu met rondkijkende 3D-achtergrond, missie kiezen, 4 moeilijkheden
+met eigen teksten, briefing per deck, pauzemenu, uitleg, credits en geluid aan/uit.
+Ook opgelost: hele korte toetsaanslagen werden soms gemist.

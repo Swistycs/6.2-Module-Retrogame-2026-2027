@@ -13,8 +13,9 @@ class Item {
     switch (this.kind) {
       case 'ammo':
         if (p.ammo >= MAX_AMMO) return;
-        p.ammo = Math.min(MAX_AMMO, p.ammo + 8);
-        game.message('MUNITIE +8');
+        const extra = Math.round(8 * game.difficulty.ammo);
+        p.ammo = Math.min(MAX_AMMO, p.ammo + extra);
+        game.message('MUNITIE +' + extra);
         break;
       case 'medkit':
         if (p.health >= 100) return;

@@ -1,7 +1,8 @@
 // Invoer van toetsenbord én gamepad, samengevoegd tot acties.
-// De rest van de game vraagt alleen naar acties ('pull', 'blast'), nooit naar losse toetsen.
+// De rest van de game vraagt alleen naar acties ('fire', 'use'), nooit naar losse toetsen.
 const Input = {
   keys: {},
+  tapped: {}, // toetsen die sinds de vorige tijdstap zijn ingedrukt (ook als ze alweer los zijn)
   state: {},
   last: {},
 
@@ -18,11 +19,14 @@ const Input = {
     weapon: ['KeyC', 'ShiftLeft'],
     map: ['KeyM', 'Tab'],
     start: ['Enter', 'Digit1'],
+    back: ['Escape', 'Backspace'],
+    pause: ['Escape', 'KeyP'],
   },
 
   init() {
     addEventListener('keydown', (e) => {
       this.keys[e.code] = true;
+      this.tapped[e.code] = true;
       Sfx.unlock(); // browsers staan geluid pas toe na een toetsdruk
       if (e.code === 'KeyF') toggleFullscreen();
       if (e.code.startsWith('Arrow') || e.code === 'Space' || e.code === 'Tab') e.preventDefault();
@@ -37,8 +41,10 @@ const Input = {
     this.last = this.state;
     const s = {};
     for (const action in this.map) {
-      s[action] = this.map[action].some((key) => this.keys[key]);
+      s[action] = this.map[action].some((key) => this.keys[key] || this.tapped[key]);
     }
+    // Een heel korte tik telt zo toch één tijdstap mee
+    this.tapped = {};
 
     // Gamepads (standaard-indeling: 0 = A, 1 = B, 4/5 = schouderknoppen, 9 = start, 12-15 = d-pad)
     s.ax = 0;
