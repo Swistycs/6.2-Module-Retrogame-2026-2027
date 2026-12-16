@@ -5,6 +5,14 @@ const Input = {
   tapped: {}, // toetsen die sinds de vorige tijdstap zijn ingedrukt (ook als ze alweer los zijn)
   state: {},
   last: {},
+  idleTime: 0,     // hoe lang er al niets is ingedrukt (voor de arcadekast: terug naar het menu)
+  padButtons: [],  // welke gamepadknoppen nu ingedrukt zijn (nummers), voor het knoppen-scherm
+  lastPadButtons: [],
+
+  // Welk gamepadknop-nummer bij welke actie hoort. Arcadekasten gebruiken vaak andere nummers
+  // dan een gewone controller, daarom kun je dit in het menu opnieuw instellen.
+  padDefaults: { fire: 0, use: 1, weapon: 2, map: 3, strafeLeft: 4, strafeRight: 5, start: 9 },
+  padMap: null,
 
   // Welke toetsen bij welke actie horen (ook handig voor een arcadekast met toetsenbord-encoder)
   map: {
@@ -24,7 +32,11 @@ const Input = {
   },
 
   init() {
+    this.loadPadMap();
     addEventListener('keydown', (e) => {
+      // Ctrl is een schietknop (veel arcade-encoders sturen Ctrl voor knop 1).
+      // Zonder dit zou Ctrl+S/D/A een venster van de browser openen in plaats van te schieten.
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
       this.keys[e.code] = true;
       this.tapped[e.code] = true;
       Sfx.unlock(); // browsers staan geluid pas toe na een toetsdruk
@@ -50,22 +62,21 @@ const Input = {
     s.ax = 0;
     s.ay = 0;
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    this.lastPadButtons = this.padButtons;
+    this.padButtons = [];
+    const m = this.padMap;
     for (const pad of pads) {
       if (!pad) continue;
       const btn = (i) => pad.buttons[i] && pad.buttons[i].pressed;
+      pad.buttons.forEach((b, i) => { if (b.pressed) this.padButtons.push(i); });
       if (Math.abs(pad.axes[0] || 0) > 0.3) s.ax = pad.axes[0];
       if (Math.abs(pad.axes[1] || 0) > 0.3) s.ay = pad.axes[1];
       if (btn(14)) s.left = true;
       if (btn(15)) s.right = true;
       if (btn(12)) s.up = true;
       if (btn(13)) s.down = true;
-      if (btn(0)) s.fire = true;
-      if (btn(1)) s.use = true;
-      if (btn(2)) s.weapon = true;
-      if (btn(4)) s.strafeLeft = true;
-      if (btn(5)) s.strafeRight = true;
-      if (btn(3)) s.map = true;
-      if (btn(9) || btn(8)) s.start = true;
+      for (const action in m) if (btn(m[action])) s[action] = true;
+      if (btn(8)) s.start = true; // "select" werkt ook als start
     }
 
     // Analoge stick ver genoeg uitgeslagen telt ook als richting (handig in menu's)
@@ -81,6 +92,37 @@ const Input = {
     if (s.down) s.ay = 1;
 
     this.state = s;
+
+    // Niets ingedrukt? Dan tellen we de tijd. Elke knop of beweging zet hem weer op 0.
+    const active = Object.keys(s).some((k) => s[k] === true) || s.ax || s.ay || this.padButtons.length;
+    this.idleTime = active ? 0 : this.idleTime + STEP;
+  },
+
+  // Gamepadknop die in deze tijdstap net is ingedrukt (of -1). Voor het knoppen instellen.
+  newPadButton() {
+    for (const b of this.padButtons) if (!this.lastPadButtons.includes(b)) return b;
+    return -1;
+  },
+
+  hasGamepad() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    return [...pads].some((p) => p);
+  },
+
+  loadPadMap() {
+    try {
+      this.padMap = { ...this.padDefaults, ...JSON.parse(localStorage.getItem('dead-station-pad')) };
+    } catch (e) {
+      this.padMap = { ...this.padDefaults };
+    }
+  },
+
+  savePadMap() {
+    try {
+      localStorage.setItem('dead-station-pad', JSON.stringify(this.padMap));
+    } catch (e) {
+      // geen opslag beschikbaar: alleen voor deze sessie
+    }
   },
 
   // Wordt de actie op dit moment vastgehouden?
@@ -95,6 +137,14 @@ const Input = {
 };
 
 function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
+  if (!document.fullscreenElement) {
+    // In volledig scherm mag de pagina ook toetsen als Ctrl+W "vastpakken" (Keyboard Lock),
+    // zodat een schietknop nooit per ongeluk het tabblad sluit.
+    document.documentElement.requestFullscreen?.()
+      .then(() => navigator.keyboard?.lock?.())
+      .catch(() => {});
+  } else {
+    navigator.keyboard?.unlock?.();
+    document.exitFullscreen?.();
+  }
 }

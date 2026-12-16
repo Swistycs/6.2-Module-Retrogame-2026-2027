@@ -219,6 +219,7 @@ const Game = {
 
       case 'paused':
         Menu.updatePause();
+        if (Input.idleTime > 90) this.quitToMenu(); // speler is weggelopen
         break;
 
       case 'dying':
@@ -285,10 +286,11 @@ const Game = {
 
   updateNameEntry() {
     const n = this.nameEntry;
+    if (Input.idleTime > 30) n.pos = 2; // niemand meer aan de kast: naam zo opslaan
     if (Input.pressed('up')) n.letters[n.pos] = (n.letters[n.pos] + 1) % 26;
     if (Input.pressed('down')) n.letters[n.pos] = (n.letters[n.pos] + 25) % 26;
     if (Input.pressed('left') && n.pos > 0) n.pos--;
-    if (Input.pressed('right') || Input.pressed('fire') || Input.pressed('start')) {
+    if (Input.pressed('right') || Input.pressed('fire') || Input.pressed('start') || Input.idleTime > 30) {
       n.pos++;
       Sfx.empty();
       if (n.pos === 3) {
