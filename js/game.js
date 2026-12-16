@@ -175,8 +175,13 @@ const Game = {
   onEnemyKilled(enemy) {
     this.stats.kills++;
     this.player.score += enemy.def.score;
-    // gewone vijanden laten een beetje munitie vallen
-    if (enemy.def.drop !== null) this.items.push(new Item('clip', enemy.x, enemy.y));
+    // Gewone vijanden laten iets vallen: hun wapen als jij dat nog niet hebt, anders munitie
+    if (enemy.def.drop !== null) {
+      const weapon = enemy.carries && !this.player.owned[enemy.carries] ? enemy.carries : null;
+      const drop = new Item(weapon || 'clip', enemy.x, enemy.y);
+      drop.dropped = true;
+      this.items.push(drop);
+    }
     if (enemy.type === 'boss') {
       this.message('DE COMMANDANT IS VERSLAGEN!', 4);
       this.flashScreen('#ffffff', 0.6);

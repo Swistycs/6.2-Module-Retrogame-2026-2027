@@ -45,112 +45,144 @@ function collapse(tex, amount, seed) {
 const EMPTY_ROW = '................';
 const blank = (n) => Array(n).fill(EMPTY_ROW);
 
-// ---------- Huurlingen: soldaten van het bedrijf achter het station ----------
-// Alle drie gebruiken dezelfde letters; het palet bepaalt de kleuren.
-//   h/H helm   v/V vizier   w vizier fel (schiet)   a/A pantser   y streep
-//   b pak      g/G wapen    l lampje   k laarzen   R bloed
-const SOLDIER_PAL = {
-  h: [55, 62, 78], H: [110, 120, 140], v: [255, 50, 40], V: [140, 20, 20], w: [255, 230, 200],
-  a: [78, 88, 108], A: [130, 140, 162], y: [220, 180, 40], b: [38, 42, 52],
-  g: [28, 28, 34], G: [88, 92, 104], l: [0, 229, 255], k: [22, 22, 26], R: [130, 10, 12],
+// ---------- Bewakers: mensen in dienst van het bedrijf achter het station ----------
+// Allemaal dezelfde letters; het palet bepaalt de kleuren (uniform, pet, huid).
+//   c/C pet of helm   s/S huid (S = schaduw)   e ogen   m mond/baard
+//   u/U uniform       t riem    a/A vest/jas    y goud
+//   g/G wapen         w mondingsvuur            k laarzen   R bloed
+const GUARD_PAL = {
+  c: [62, 72, 40], C: [105, 120, 66], s: [205, 155, 115], S: [158, 108, 78], e: [30, 22, 22], m: [110, 62, 50],
+  u: [86, 98, 56], U: [58, 66, 36], t: [44, 32, 22], a: [45, 48, 55], A: [92, 96, 108], y: [222, 182, 50],
+  g: [30, 30, 34], G: [92, 94, 104], w: [255, 232, 160], W: [255, 255, 236], k: [26, 22, 20], R: [130, 10, 12],
 };
-// officier: donkerrood pantser met goud en een geel vizier
+// officier: donker uniform, witte pet met zwarte band, gouden knopen
 const OFFICER_PAL = {
-  ...SOLDIER_PAL,
-  h: [70, 20, 24], H: [150, 50, 55], v: [255, 210, 40], V: [150, 110, 10],
-  a: [110, 30, 36], A: [175, 70, 75], y: [255, 215, 60],
+  ...GUARD_PAL,
+  c: [24, 24, 30], C: [226, 226, 232], s: [150, 102, 70], S: [112, 74, 50],
+  u: [52, 58, 74], U: [36, 40, 52],
 };
-// heavy: olijfgroen zwaar pantser met oranje strepen
+// zware bewaker: legergroene helm, zwart kogelvrij vest
 const HEAVY_PAL = {
-  ...SOLDIER_PAL,
-  h: [55, 62, 40], H: [105, 115, 75], a: [70, 80, 50], A: [120, 132, 85], y: [240, 120, 20],
+  ...GUARD_PAL,
+  c: [52, 58, 42], C: [96, 106, 76], u: [50, 54, 40], U: [34, 36, 26],
 };
-
-// commandant (eindbaas): zwart pantser met chroom, rood vizier en gouden strepen
+// commandant Kraal: kaal hoofd, lange zwarte jas met goud
 const BOSS_PAL = {
-  ...SOLDIER_PAL,
-  h: [28, 28, 34], H: [150, 155, 170], v: [255, 30, 30], V: [120, 0, 0], w: [255, 255, 255],
-  a: [36, 36, 44], A: [120, 124, 140], y: [255, 200, 40], b: [20, 20, 24],
-  g: [60, 20, 20], G: [150, 40, 40], l: [255, 60, 30],
+  ...GUARD_PAL,
+  c: [196, 146, 110], C: [228, 182, 142], s: [196, 146, 110], S: [150, 104, 76],
+  a: [28, 28, 34], A: [78, 80, 94], u: [28, 28, 34], U: [18, 18, 22], g: [60, 20, 20], G: [150, 40, 40],
 };
 
-const SOLDIER_WALK = [
-  '.....hhhhhh.....',
-  '....hHHHHHHh....',
-  '....hvvvvvvh....',
-  '....hVvvvvVh....',
-  '.....hhhhhh.....',
-  '...aaabbbbaaa...',
-  '..aAAaaaaaaAAa..',
-  '..aAayyaaaaaAa..',
-  '..bAaaaGGGGGGGgl',
-  '..b.aaagggggg.g.',
-  '..b.bbbbbbbb....',
-  '....bbb..bbb....',
-  '....aAa..aAa....',
-  '....bbb..bbb....',
-  '....bbb..bbb....',
-  '...kkkk..kkkk...',
+// bewaker met pet en wapen schuin voor zich
+const GUARD_WALK = [
+  '......cccc......',
+  '.....cCCCCc.....',
+  '....cccccccc....',
+  '.....ssssss.....',
+  '.....seSSes.....',
+  '.....ssSSss.....',
+  '......smms......',
+  '...UuuUSSUuuU...',
+  '..uuUuUuuUuUuu..',
+  '..uuUuGGGGGGGGg.',
+  '..ss.uttyttttu..',
+  '.....uuu.uuu....',
+  '.....uUu.uUu....',
+  '.....uuu.uuu....',
+  '.....kkk.kkk....',
+  '....kkAk.kkAk...',
 ];
-const SOLDIER_LEGS = {
-  11: '...bbb....bbb...',
-  12: '...aAa....aAa...',
-  13: '...bbb....bbb...',
-  14: '...bbb....bbb...',
-  15: '..kkkk....kkkk..',
+const GUARD_LEGS = {
+  11: '....uuu...uuu...',
+  12: '....uUu...uUu...',
+  13: '....uuu...uuu...',
+  14: '....kkk...kkk...',
+  15: '...kkAk...kkAk..',
 };
-const SOLDIER_AIM = { // wapen recht op jou gericht, vizier licht op
-  2: '....hwwwwwwh....',
-  7: '..aAaaaGGaaaAa..',
-  8: '..bAaaGwwGaaAb..',
-  9: '..b.aaaGGaaa.b..',
+// pijn: ogen dichtgeknepen, mond open
+const GUARD_PAIN = {
+  4: '.....SeSSeS.....',
+  6: '.....smmmms.....',
 };
-const SOLDIER_DEAD = [
-  ...blank(13),
-  '..hhvvh..bbbbg..',
-  '.RhHhhaaAaaabbk.',
-  'RRRRaaaAaabbkkRR',
+// schieten: fel mondingsvuur voor de loop
+const GUARD_FIRE = {
+  8: '..uuUuwWWwuUuu..',
+  9: '..uuUwWWWWwuUu..',
+  10: '..ss.uwWWwu.ss..',
+};
+const GUARD_AIM = { // wapen recht op jou gericht
+  8: '..uuUuuGGuuUuu..',
+  9: '..uuUuGwwGuuUu..',
+  10: '..ss.uGGGGu.ss..',
+};
+const GUARD_DEAD = [
+  ...blank(12),
+  '....cc..........',
+  '..ccssuuuuuu.kk.',
+  '.RseSsuUuUuuukk.',
+  'RRRRRuuuuuuGGgRR',
 ];
+// officier: zelfde lijf, maar een pet met klep en gouden knopen
+const OFFICER_ROWS = changeRows(GUARD_WALK, {
+  0: '......CCCC......',
+  1: '....CCCCCCCC....',
+  2: '....ccyyyycc....',
+  8: '..uuUuuyuuuUuu..',
+  9: '..uuUuuyuuuUuGg.',
+  10: '..ss.uttttttsG..',
+});
 
+// zware bewaker: helm, baard, vest en een groot wapen met twee handen
 const HEAVY_WALK = [
-  '....hhhhhhhh....',
-  '...hHHHHHHHHh...',
-  '...hvvvvvvvvh...',
-  '...hVvvvvvvVh...',
-  '..aahhhhhhhhaa..',
-  '.aAAAaaaaaaAAAa.',
-  'aAAAaaaaaaaaAAAa',
-  'aAaaayyaaaaaaaAa',
+  '.....cccccc.....',
+  '....cCCCCCCc....',
+  '....cccccccc....',
+  '....cssssssc....',
+  '.....seSSes.....',
+  '.....smmmms.....',
+  '......mmmm......',
+  '.aaaaaaaaaaaaaa.',
+  'aAAaaaayyaaaaAAa',
   'aAaGGGGGGGGGGgga',
-  'aaaGgggggggggGla',
-  '.a.GGGGGGGGGGGl.',
-  '...bbbbbbbbbb...',
-  '...aAAa..aAAa...',
-  '...bbbb..bbbb...',
-  '...bbbb..bbbb...',
-  '..kkkkk..kkkkk..',
+  'ssaGgggggggggGGs',
+  '.a.GGGGGGGGGGGG.',
+  '...uuuuuuuuuu...',
+  '...uUUu..uUUu...',
+  '...uuuu..uuuu...',
+  '..kkAkk..kkAkk..',
 ];
 const HEAVY_LEGS = {
-  12: '..aAAa....aAAa..',
-  13: '..bbbb....bbbb..',
-  14: '..bbbb....bbbb..',
-  15: '.kkkkk....kkkkk.',
+  13: '..uUUu....uUUu..',
+  14: '..uuuu....uuuu..',
+  15: '.kkAkk....kkAkk.',
+};
+const HEAVY_PAIN = {
+  4: '.....SeSSeS.....',
+  6: '.....mmRRmm.....',
+};
+const HEAVY_FIRE = {
+  8: 'aAAaaaayyaaaawWa',
+  9: 'aAaGggggggggwWWW',
+  10: 'ssaGGGGGGGGGGwWs',
 };
 const HEAVY_AIM = {
-  2: '...hwwwwwwwwh...',
-  9: 'aaaGgggggggggGwa',
-  10: '.a.GGGGGGGGGGGw.',
+  9: 'aAaGgggggggggGwa',
+  10: 'ssaGGGGGGGGGGGws',
 };
 const HEAVY_DEAD = [
-  ...blank(13),
-  '...hhvvh..GGGG..',
-  '.RahHhaaAAaabbk.',
-  'RRRaaaAAAaabbkRR',
+  ...blank(12),
+  '...cccc.........',
+  '..csesaaAAaa.kk.',
+  '.RsmmsaaAAaauukR',
+  'RRRRaaaaaaGGGGRR',
 ];
 
 // Bewakingsdrone: zweeft, met twee rotors en één rood oog
 //   K rotorblad   k omlijning   a/A romp   v/V oog   w oog fel (schiet)   y lampje   g/G antenne
-const DRONE_PAL = { ...SOLDIER_PAL, K: [150, 160, 180] };
+const DRONE_PAL = {
+  K: [150, 160, 180], k: [22, 22, 26], a: [78, 88, 108], A: [130, 140, 162], v: [255, 50, 40], V: [140, 20, 20],
+  w: [255, 230, 200], y: [220, 180, 40], g: [28, 28, 34], G: [88, 92, 104],
+};
 const DRONE_FLY = [
   '................',
   '..kk........kk..',
@@ -185,10 +217,14 @@ const DRONE_DEAD = [
 ];
 
 // Maakt alle frames voor één soort soldaat
-function soldierArt(name, walk, legs, aim, dead, pal) {
+// pain en fire zijn optioneel: zonder die rijen krijg je het loop- of richtframe
+function soldierArt(name, walk, legs, aim, dead, pal, pain, fire) {
+  const aimRows = changeRows(walk, aim);
   return {
     walk: [makeSprite(name, walk, pal), makeSprite(name + '2', changeRows(walk, legs), pal)],
-    attack: makeSprite(name + 'Aim', changeRows(walk, aim), pal),
+    attack: makeSprite(name + 'Aim', aimRows, pal),
+    fire: makeSprite(name + 'Fire', fire ? changeRows(aimRows, fire) : aimRows, pal),
+    pain: makeSprite(name + 'Pain', pain ? changeRows(walk, pain) : walk, pal),
     dead: makeSprite(name + 'Dead', dead, pal),
   };
 }
@@ -203,15 +239,18 @@ const ITEM_PAL = {
 };
 
 const SPRITES = {
-  officer: soldierArt('officer', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, OFFICER_PAL),
-  soldier: soldierArt('soldier', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, SOLDIER_PAL),
-  heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL),
+  officer: soldierArt('officer', OFFICER_ROWS, GUARD_LEGS, GUARD_AIM, GUARD_DEAD, OFFICER_PAL, GUARD_PAIN, GUARD_FIRE),
+  soldier: soldierArt('soldier', GUARD_WALK, GUARD_LEGS, GUARD_AIM, GUARD_DEAD, GUARD_PAL, GUARD_PAIN, GUARD_FIRE),
+  heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL, HEAVY_PAIN, HEAVY_FIRE),
   drone: soldierArt('drone', DRONE_FLY, DRONE_SPIN, DRONE_AIM, DRONE_DEAD, DRONE_PAL),
-  // de baas gebruikt de vorm van de heavy, maar met eigen kleuren en schouderstukken
+  // de baas: vorm van de zware bewaker, maar kaal, met een litteken en gouden schouderstukken
   boss: soldierArt('boss', changeRows(HEAVY_WALK, {
-    4: '.yaahhhhhhhhaay.',
-    5: 'yAAAAaaaaaaAAAAy',
-  }), HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, BOSS_PAL),
+    0: '................',
+    1: '.....cCCCCc.....',
+    2: '....cCCcccRc....',
+    7: 'yyaaaaaaaaaaaayy',
+    12: '...aaaaaaaaaa...',
+  }), HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, BOSS_PAL, HEAVY_PAIN, HEAVY_FIRE),
 
   // (de sterfanimaties worden hieronder toegevoegd)
 

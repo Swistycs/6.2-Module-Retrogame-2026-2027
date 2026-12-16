@@ -55,8 +55,8 @@ const LEVELS = [
     briefing: [
       'IN HET LAB IS HET ALLEMAAL BEGONNEN.',
       'OFFICIEREN WISSEN HIER DE LAATSTE BEWIJZEN.',
-      'PAS OP: ER LOOPT EEN HEAVY ROND.',
-      'MET HET PLASMAGEWEER HEB JE EEN KANS.',
+      'DE BEWAKERS HIER DRAGEN GEWEREN.',
+      'SCHAKEL ER EEN UIT EN PAK ZIJN WAPEN.',
     ],
     par: 150,
     light: { r: 0.9, g: 1.08, b: 0.95, flicker: true }, // groenig lablicht, lampen haperen
@@ -89,8 +89,8 @@ const LEVELS = [
     briefing: [
       'DE REACTOR STAAT OP SCHERP.',
       'DE LIFT NAAR DE VERBLIJVEN LIGT ACHTER DE KOELING.',
-      'TWEE HEAVIES BEWAKEN DE WEG.',
-      'BLIJF IN BEWEGING EN ZOEK DEKKING.',
+      'TWEE ZWARE BEWAKERS MET ROTORKANONNEN.',
+      'VERSLA ER EEN EN DAT KANON IS VAN JOU.',
     ],
     par: 200,
     light: { r: 1.2, g: 0.8, b: 0.75, alarm: true },    // rood alarmlicht dat pulseert
@@ -107,7 +107,7 @@ const LEVELS = [
       '#.g......#..#......##L##D###',
       '#L##..####..####D###......x#',
       '#u...a......#p.....#..g...u#',
-      '#..$..oc....#..ko..#...mo..#',
+      '#..$..oc....#..ko..#...ao..#',
       '#...........#......D.......#',
       '#...g....h..IIIIVVVVIIIIIIII',
       '#...........#x...o..a...o..#',

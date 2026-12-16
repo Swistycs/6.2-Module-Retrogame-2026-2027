@@ -117,3 +117,21 @@ Originele geluiden mogen niet (auteursrecht). Wel eigen geluiden in dezelfde sti
 `js/sounds.js` rekent alle effecten sample voor sample uit (knallen, deuren, schurende panelen,
 stemmen zonder woorden via formanten) en maakt ze expres 8-bit en 11 kHz, zoals vroege jaren 90.
 Elk vijandtype heeft een eigen stem (alarm, pijn, sterven), elk soort spul een eigen oppakgeluid.
+
+10. "Ik wil geen aliens, maar bewakers zoals in de echte game, en dat je in latere levels hun wapens kan pakken en daarnaar kan switchen."
+
+Resultaat:
+- De robotsoldaten zijn menselijke bewakers geworden: soldaat (pet, olijf uniform), officier
+  (witte pet, gouden knopen), heavy (helm, baard, vest) en Kraal (kaal, lange zwarte jas, litteken).
+- Vanaf deck 2 dragen soldaten een geweer, vanaf deck 3 dragen heavies een rotorkanon.
+  Heb je dat wapen nog niet, dan laten ze het vallen ("GEWEER BUITGEMAAKT! (3)"). Anders een clip.
+- Briefings en tips vertellen dat je wapens kunt buitmaken.
+
+11. "Kan het nog iets meer in de stijl van Wolfenstein, die stijl van bewakers?"
+
+Geen kopie van hun bewakers (uniformen, helmen en thema zijn hun ontwerp). Wel de algemene stijl:
+- Bewakers zijn groter (bijna muurhoog).
+- Nieuw schietframe met fel mondingsvuur (`fireFlash` in enemies.js, 0,12 s per schot).
+- Nieuw pijnframe: dichtgeknepen ogen en open mond zolang `painTimer` loopt.
+- Meer detail: schouderstukken, borstzakken, gesp, hoge laarzen met glans.
+- Getest: line-up in de browser, validator OK, bot haalt deck 1-4 elke keer.

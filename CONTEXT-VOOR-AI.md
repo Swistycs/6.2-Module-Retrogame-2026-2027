@@ -72,10 +72,10 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 ## Wat er nu in zit
 
 - **5 decks:** Hangar, Laboratorium, Reactor, Verblijven en Commandobrug. Elk deck heeft een sleutelkaart, een rode deur, 2 geheime panelen met een bonuskamer, een par-tijd, eigen licht en een eigen baslijntje.
-- **Vijanden:**
-  - officier: snel en zwak;
-  - soldaat: de standaardvijand;
-  - heavy: veel health, drie schoten tegelijk en een klap van dichtbij;
+- **Vijanden:** menselijke bewakers in eigen uniformen (geen kopie van Wolfenstein), bijna muurhoog. Elke bewaker heeft een loop-, richt-, schiet- (mondingsvuur), pijn- en sterfframe.
+  - officier: snel en zwak, witte pet;
+  - soldaat: de standaardvijand; vanaf deck 2 draagt hij een geweer dat hij laat vallen;
+  - heavy: helm en vest, veel health, drie schoten tegelijk en een klap van dichtbij; vanaf deck 3 laat hij zijn rotorkanon vallen;
   - drone: zweeft, snel en zwak (vanaf deck 4);
   - eindbaas **Commandant Kraal** op deck 5: schiet een waaier van 5 schoten en heeft een levensbalk.
 - **Wapens:**
@@ -87,7 +87,7 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 - **Einde:** eindfilmpje (capsule, ontploffend station) met totaalscores over alle decks.
 - **Baas:** de lift op deck 5 zit op slot tot Kraal verslagen is; onder 50% health gaat hij naar fase 2.
 - **Sfeer:** eigen licht per deck (blauw, haperend, rood alarm) en een baslijntje per deck. Twee geheimen per deck. De kaart toont alleen ontdekte gebieden.
-- **Spullen:** munitie (ook van gevallen vijanden), medkit, sleutelkaart, datachips (punten), extra leven.
+- **Spullen:** munitie of het wapen van een gevallen bewaker (als je dat nog niet hebt), medkit, sleutelkaart, datachips (punten), extra leven.
 - **Decoratie:** hanglampen, vaten, planten en kratten. Vaten, planten en kratten blokkeren hun tegel. Op de muren hangen posters van het bedrijf HELIX.
 - **Schermen:** hoofdmenu, missie kiezen, 4 moeilijkheden met eigen teksten, briefing per deck, pauzemenu, score-overzicht per deck (vijanden, chips, geheimen, tijd tegenover par, bonus), game over en gewonnen, highscores met initialen.
 

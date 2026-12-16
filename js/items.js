@@ -34,17 +34,18 @@ class Item {
         game.stats.chips++;
         game.message('DATACHIP +250');
         break;
+      // wapens: van de grond (veel munitie erbij) of buitgemaakt van een vijand (een beetje)
       case 'rifle':
         p.owned.rifle = true;
-        p.ammo = Math.min(MAX_AMMO, p.ammo + 20);
+        p.ammo = Math.min(MAX_AMMO, p.ammo + (this.dropped ? 8 : 20));
         if (!p.owned.rotor) p.weapon = 'rifle';
-        game.message('PLASMAGEWEER!');
+        game.message(this.dropped ? 'GEWEER BUITGEMAAKT! (3)' : 'PLASMAGEWEER! (3)', 2);
         break;
       case 'rotor':
         p.owned.rotor = true;
         p.weapon = 'rotor';
-        p.ammo = Math.min(MAX_AMMO, p.ammo + 30);
-        game.message('ROTORKANON!', 3);
+        p.ammo = Math.min(MAX_AMMO, p.ammo + (this.dropped ? 12 : 30));
+        game.message(this.dropped ? 'ROTORKANON BUITGEMAAKT! (4)' : 'ROTORKANON! (4)', 3);
         break;
       case 'life':
         p.lives++;

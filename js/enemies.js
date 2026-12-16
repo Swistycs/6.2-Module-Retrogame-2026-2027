@@ -1,4 +1,4 @@
-// Vijanden (huurlingen van het bedrijf) en hun kogels.
+// Vijanden (bewakers van het bedrijf, drones en de commandant) en hun kogels.
 //
 // Elke vijand heeft een "state" (toestand):
 //   idle   = staat stil tot hij je ziet of hoort
@@ -10,17 +10,17 @@
 
 const ENEMY_TYPES = {
   officer: { // snel, schiet vaak, weinig health
-    hp: 30, speed: 2.1, scale: 0.85, score: 300,
+    hp: 30, speed: 2.1, scale: 0.95, score: 300,
     attack: 'shoot', range: 7, damage: [5, 9], cooldown: 0.8, windup: 0.25,
     keepDistance: 2, shots: 1,
   },
-  soldier: { // de standaard vijand
-    hp: 40, speed: 1.3, scale: 0.85, score: 200,
+  soldier: { // de standaard vijand. Vanaf deck 2 heeft hij een geweer dat jij kunt buitmaken.
+    hp: 40, speed: 1.3, scale: 0.95, score: 200, carries: 'rifle', carriesFrom: 1,
     attack: 'shoot', range: 8, damage: [6, 12], cooldown: 1.5, windup: 0.45,
     keepDistance: 3.5, shots: 1,
   },
   heavy: { // zwaar pantser, drie schoten tegelijk, slaat met zijn wapen als je te dichtbij komt
-    hp: 260, speed: 0.9, scale: 1.0, score: 1000,
+    hp: 260, speed: 0.9, scale: 1.1, score: 1000, carries: 'rotor', carriesFrom: 2, // rotorkanon vanaf deck 3
     attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
   },
@@ -44,11 +44,14 @@ class Enemy {
     this.y = y;
     this.hp = Math.round(this.def.hp * Game.difficulty.hp);
     this.maxHp = this.hp;
+    // Welk wapen draagt hij? Dat laat hij vallen als jij het nog niet hebt.
+    this.carries = this.def.carries && Game.levelIndex >= this.def.carriesFrom ? this.def.carries : null;
     this.state = 'idle';
     this.attackTimer = 0;
     this.cooldown = rand(0.3, 1.2);
     this.painTimer = -1;  // < 0: niet van slag
     this.hitFlash = 0;    // sprite licht even wit op bij elke treffer
+    this.fireFlash = 0;   // heel even het schietframe met mondingsvuur
     this.anim = rand(0, 1);
     this.next = null;     // volgende tegel op het pad naar de speler
     this.pathTimer = 0;
@@ -118,6 +121,7 @@ class Enemy {
 
   update(dt, game) {
     this.hitFlash -= dt; // ook na de dood aftellen, anders blijft het lijk wit
+    this.fireFlash -= dt;
     if (this.state === 'dying') {
       this.deathTimer += dt;
       if (this.deathTimer >= 0.45) this.state = 'dead';
@@ -217,6 +221,7 @@ class Enemy {
       const angle = base + (i - (def.shots - 1) / 2) * 0.2 + rand(-0.04, 0.04);
       game.projectiles.push(new Projectile(this.x, this.y, angle, def.damage));
     }
+    this.fireFlash = 0.12;
     Sfx.enemyShoot();
   }
 
@@ -250,6 +255,8 @@ class Enemy {
     let tex = art.walk[0];
     if (this.state === 'dead') tex = art.dead;
     else if (this.state === 'dying') tex = art.dying[Math.min(1, Math.floor(this.deathTimer / 0.22))];
+    else if (this.painTimer > 0) tex = art.pain;
+    else if (this.fireFlash > 0) tex = art.fire;
     else if (this.state === 'attack') tex = art.attack;
     else if (this.state === 'chase' || this.wander || this.def.float) tex = art.walk[Math.floor(this.anim * 5) % 2];
     // een drone zweeft zolang hij leeft; kapot ligt hij op de grond

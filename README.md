@@ -47,8 +47,8 @@ De standaardtoetsen zijn de klassieke indeling van vroege-jaren-90-shooters.
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
 - 5 decks: Hangar, Laboratorium, Reactor, Verblijven en Commandobrug
-- Vijanden: officier, soldaat, heavy, zwevende drone en eindbaas Commandant Kraal (deck 5, met levensbalk en tweede fase)
-- Vijanden laten munitie vallen
+- Vijanden: menselijke bewakers (officier, soldaat, heavy) met schiet- en pijnframes, zwevende drone en eindbaas Commandant Kraal (deck 5, met levensbalk en tweede fase)
+- Bewakers laten munitie vallen, of hun wapen als je dat nog niet hebt (geweer vanaf deck 2, rotorkanon vanaf deck 3)
 - Eindfilmpje met de ontsnapping en je totaalscores
 - Decoratie in de levels (lampen, vaten, planten, kratten) en posters op de muren
 - Eigen licht per deck (rood alarmlicht in de reactor), 2 geheimen per deck
