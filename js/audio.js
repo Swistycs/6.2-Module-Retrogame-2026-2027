@@ -1,8 +1,11 @@
-// Alle geluiden worden live gemaakt met de Web Audio API: geen geluidsbestanden nodig.
+// Geluid met de Web Audio API: geen geluidsbestanden nodig.
+// De effecten (schoten, deuren, stemmen) worden in sounds.js uitgerekend en hier afgespeeld.
+// De melodietjes en de achtergrondmuziek maken we live met tone().
 const Sfx = {
   ctx: null,
   muted: false,
   ambient: null,
+  buffers: {}, // naam -> AudioBuffer met het uitgerekende geluid
 
   unlock() {
     if (!this.ctx) {
@@ -11,8 +14,33 @@ const Sfx = {
       } catch (e) {
         return;
       }
+      this.build();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  // Alle recepten uit sounds.js één keer uitrekenen
+  build() {
+    for (const name in SOUND_RECIPES) {
+      const samples = SOUND_RECIPES[name]();
+      const buffer = this.ctx.createBuffer(1, samples.length, RATE);
+      buffer.copyToChannel(samples, 0);
+      this.buffers[name] = buffer;
+    }
+  },
+
+  // Speel een uitgerekend geluid af. De toonhoogte varieert een beetje, zodat
+  // tien schoten achter elkaar niet precies hetzelfde klinken.
+  play(name, vol = 0.5, vary = 0.06) {
+    const buffer = this.buffers[name];
+    if (!this.ctx || this.muted || !buffer) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
+    const gain = this.ctx.createGain();
+    gain.gain.value = vol;
+    src.connect(gain).connect(this.ctx.destination);
+    src.start();
   },
 
   // Eén toon: frequentie, duur, golfvorm, volume en eventueel een glijdende toonhoogte
@@ -56,41 +84,48 @@ const Sfx = {
   },
 
   // --- speler ---
-  shoot() { this.noise(0.12, 0.12, 3000); this.tone(880, 0.12, 'square', 0.06, -700); },
-  rifle() { this.noise(0.06, 0.08, 4000); this.tone(620, 0.07, 'sawtooth', 0.04, -420); },
-  rotor() { this.noise(0.05, 0.09, 5000); this.tone(300, 0.05, 'square', 0.04, -150); },
-  swing() { this.noise(0.12, 0.08, 6000); },
-  stab() { this.noise(0.07, 0.14, 1200); this.tone(110, 0.06, 'square', 0.05); },
-  empty() { this.tone(120, 0.05, 'square', 0.05); },
-  hurt() { this.noise(0.3, 0.15, 600); this.tone(160, 0.3, 'sawtooth', 0.1, -100); },
-  die() { this.noise(1.2, 0.2, 500); this.tone(200, 1.2, 'sawtooth', 0.12, -170); },
+  shoot() { this.play('pistol', 0.6); },
+  rifle() { this.play('plasma', 0.45); },
+  rotor() { this.play('rotor', 0.4, 0.1); },
+  swing() { this.play('swing', 0.35); },
+  stab() { this.play('stab', 0.6); },
+  empty() { this.play('empty', 0.4, 0); },
+  hurt() { this.play('hurt', 0.6, 0.1); },
+  die() { this.play('die', 0.7, 0); },
 
   // --- wereld ---
-  door() { this.noise(0.5, 0.06, 400); this.tone(90, 0.5, 'sawtooth', 0.04, 40); },
+  door() { this.play('door', 0.35, 0.04); },
   menuMove() { this.tone(440, 0.04, 'square', 0.04); },
   menuSelect() { this.melody([523, 784], 60, 0.07); },
-  locked() { this.melody([150, 110], 120, 0.12, 'square', 0.06); },
-  pickup() { this.melody([660, 990], 60, 0.08); },
+  locked() { this.play('locked', 0.3, 0); },
+  // kind = soort spul: elk soort heeft zijn eigen geluid
+  pickup(kind) {
+    if (kind === 'ammo' || kind === 'clip') this.play('ammo', 0.5);
+    else if (kind === 'medkit') this.play('health', 0.4, 0);
+    else if (kind === 'chip') this.play('treasure', 0.35);
+    else if (kind === 'rifle' || kind === 'rotor') this.play('weapon', 0.5, 0);
+    else this.melody([660, 990], 60, 0.08); // extra leven
+  },
   key() { this.melody([523, 659, 784, 1046], 70, 0.1); },
   secret() {
-    this.noise(1.0, 0.08, 300); // zwaar schuivend paneel
+    this.play('secret', 0.5, 0);
     this.melody([392, 494, 587, 784, 988], 90, 0.15, 'triangle', 0.07);
   },
   levelDone() { this.melody([440, 550, 660, 880, 1100], 110, 0.14); },
   gameOver() { this.melody([440, 330, 220, 110], 180, 0.25, 'triangle', 0.1); },
 
-  // --- vijanden ---
+  // --- vijanden: elk type heeft een eigen stem (zie sounds.js) ---
   alert(type) {
-    if (type === 'boss') { this.melody([110, 98, 82], 220, 0.3, 'sawtooth', 0.1); this.noise(0.9, 0.12, 250); return; }
     if (type === 'drone') { this.melody([1400, 1800, 1400], 60, 0.05, 'square', 0.03); return; }
-    if (type === 'heavy') { this.tone(80, 0.6, 'sawtooth', 0.12, -40); this.noise(0.6, 0.12, 300); }
-    else if (type === 'officer') this.melody([600, 900], 80, 0.08, 'square', 0.05);
-    else { this.tone(180, 0.3, 'sawtooth', 0.07, -80); this.noise(0.2, 0.05, 1500); }
+    this.play('alert_' + type, 0.55, 0.08);
   },
-  enemyShoot() { this.tone(1200, 0.18, 'sawtooth', 0.04, -900); },
-  enemyPain() { this.tone(260, 0.08, 'square', 0.05, -100); },
-  enemyDie() { this.noise(0.35, 0.15, 900); this.tone(200, 0.35, 'sawtooth', 0.08, -160); },
-  melee() { this.noise(0.08, 0.15, 2500); this.tone(140, 0.08, 'square', 0.06); },
+  enemyShoot() { this.play('enemyShot', 0.25, 0.1); },
+  enemyPain(type) {
+    if (type === 'drone') this.tone(900, 0.06, 'square', 0.03);
+    else this.play('pain_' + type, 0.45, 0.1);
+  },
+  enemyDie(type) { this.play('die_' + type, 0.6, 0.06); },
+  melee() { this.play('melee', 0.6); },
 
   // Baslijntjes per deck: 16 stappen, elk getal is een toon (halve tonen boven A, 55 Hz), null = stil
   music: [

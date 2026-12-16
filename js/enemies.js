@@ -78,7 +78,7 @@ class Enemy {
       this.leaveDoorway(game.level);
       this.state = 'dying';
       this.deathTimer = 0;
-      Sfx.enemyDie();
+      Sfx.enemyDie(this.type);
       game.onEnemyKilled(this);
       return;
     }
@@ -90,7 +90,7 @@ class Enemy {
       if (this.state === 'attack' && this.type !== 'heavy' && this.type !== 'boss') this.state = 'chase';
     }
     this.alert();
-    Sfx.enemyPain();
+    Sfx.enemyPain(this.type);
 
     // eindbaas: onder de helft van zijn health wordt hij woedend (fase 2)
     if (this.type === 'boss' && !this.enraged && this.hp < this.maxHp / 2) {

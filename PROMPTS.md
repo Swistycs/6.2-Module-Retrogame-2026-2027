@@ -110,3 +110,10 @@ Resultaat:
 Resultaat: klassieke toetsindeling (functioneel, geen creatief werk): pijltjes lopen/draaien,
 Ctrl schieten, spatie gebruiken, Alt + pijltjes zijwaarts, Shift rennen, 1-4 wapen kiezen,
 Esc menu. De oude toetsen werken ook nog. "1" is geen starttoets meer (nu mes).
+
+9. "Kan je de originele geluiden van het spel erin zetten?" / "Kan je soortgelijke geluidjes namaken?"
+
+Originele geluiden mogen niet (auteursrecht). Wel eigen geluiden in dezelfde stijl:
+`js/sounds.js` rekent alle effecten sample voor sample uit (knallen, deuren, schurende panelen,
+stemmen zonder woorden via formanten) en maakt ze expres 8-bit en 11 kHz, zoals vroege jaren 90.
+Elk vijandtype heeft een eigen stem (alarm, pijn, sterven), elk soort spul een eigen oppakgeluid.

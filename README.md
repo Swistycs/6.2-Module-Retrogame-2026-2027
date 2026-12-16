@@ -71,6 +71,7 @@ Levels controleren na een wijziging: `node tools/validate.js`
 | `js/particles.js`   | Bloedspatten bij treffers |
 | `js/textures.js`    | Muur-textures, met code gegenereerd |
 | `js/sprites.js`     | Pixel-art van vijanden en spullen, als tekst |
+| `js/sounds.js`      | Recepten voor alle geluidseffecten (8-bit, 11 kHz, uitgerekend met code) |
 | `js/weaponart.js`   | Pixel-art van de wapens in je hand en het mondingsvuur |
 | `js/level.js`       | Level-grid, botsingen, deuren, zichtlijn en pathfinding |
 | `js/levels.js`      | De drie levels als tekst (teken je eigen level!) |

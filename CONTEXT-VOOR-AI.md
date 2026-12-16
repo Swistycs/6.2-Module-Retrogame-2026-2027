@@ -50,7 +50,8 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 | `js/config.js` | Constanten, kleuren, hulpfuncties, de 4 moeilijkheden, `MAKER` (naam in de credits) |
 | `js/font.js` | Eigen pixelfont en `drawText()` |
 | `js/input.js` | Toetsenbord en gamepad omzetten naar acties (`pressed`, `down`) |
-| `js/audio.js` | `Sfx`: alle geluiden met Web Audio |
+| `js/audio.js` | `Sfx`: geluid afspelen, melodietjes en muziek (Web Audio) |
+| `js/sounds.js` | Recepten voor alle geluidseffecten: sample voor sample uitgerekend, 8-bit/11 kHz |
 | `js/particles.js` | Bloedspatten |
 | `js/textures.js` | Muur-, vloer- en plafondtextures, gemaakt met code |
 | `js/sprites.js` | Sprites van vijanden, spullen en decoratie, plus Scale2x en diepte |

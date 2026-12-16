@@ -54,7 +54,7 @@ class Item {
     }
     this.taken = true;
     if (this.kind === 'key') Sfx.key();
-    else Sfx.pickup();
+    else Sfx.pickup(this.kind);
     game.flashScreen('#ffd23f', 0.25);
   }
 
