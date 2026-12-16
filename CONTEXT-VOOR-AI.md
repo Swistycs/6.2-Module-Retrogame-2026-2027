@@ -1,7 +1,7 @@
 # Context: DEAD STATION (voor een AI-assistent)
 
 Dit bestand legt uit waar dit project over gaat en hoe het in elkaar zit,
-zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026**.
+zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026** (avond).
 
 ## De opdracht
 
@@ -64,7 +64,8 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 | `js/hud.js` | Wapen in beeld, statusbalk, gezichtje, minimap, levensbalk van de baas |
 | `js/highscores.js` | Top 5 |
 | `js/menu.js` | Hoofdmenu, missie kiezen, moeilijkheid, uitleg, highscores, credits, pauzemenu, voortgang |
-| `js/game.js` | Game-states, levels laden, score, de loop en het tekenen per state |
+| `js/screens.js` | Score-overzicht, briefing, game over/gewonnen, initialen invullen |
+| `js/game.js` | Game-states, levels laden, score, de loop en het 3D-scherm tekenen |
 | `PROMPTS.md` | Logboek van alle AI-prompts per dag (verplicht voor school) |
 
 ## Wat er nu in zit
@@ -81,6 +82,8 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
   - plasmageweer: automatisch;
   - rotorkanon: heel snel.
   - Als de munitie op is, schakel je automatisch over op het mes.
+- **Baas:** de lift op deck 3 zit op slot tot Kraal verslagen is; onder 50% health gaat hij naar fase 2.
+- **Sfeer:** eigen licht per deck (blauw, haperend, rood alarm) en een baslijntje per deck. Twee geheimen per deck. De kaart toont alleen ontdekte gebieden.
 - **Spullen:** munitie (ook van gevallen vijanden), medkit, sleutelkaart, datachips (punten), extra leven.
 - **Decoratie:** hanglampen, vaten, planten en kratten. Vaten, planten en kratten blokkeren hun tegel. Op de muren hangen posters van het bedrijf HELIX.
 - **Schermen:** hoofdmenu, missie kiezen, 4 moeilijkheden met eigen teksten, briefing per deck, pauzemenu, score-overzicht per deck (vijanden, chips, geheimen, tijd tegenover par, bonus), game over en gewonnen, highscores met initialen.
@@ -101,9 +104,8 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 
 ## Mogelijke volgende stappen
 
+- Levels controleren: `node tools/validate.js` (moet altijd OK geven).
 - Balans: is de baas te sterk, is er genoeg munitie op elke moeilijkheid?
 - Testen op de Arcadekast: knoppenindeling en schermvullend spelen.
-- Meer sfeer per deck, bijvoorbeeld rood noodlicht in de reactor.
-- Een eigen muziekje met Web Audio.
 - Een vierde deck of een geheim level.
 - Voor het CGI: de belangrijkste onderdelen doorlopen (raycaster, DDA, sprite-projectie, pathfinding, state machine).

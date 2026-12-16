@@ -91,9 +91,29 @@ const Sfx = {
   enemyDie() { this.noise(0.35, 0.15, 900); this.tone(200, 0.35, 'sawtooth', 0.08, -160); },
   melee() { this.noise(0.08, 0.15, 2500); this.tone(140, 0.08, 'square', 0.06); },
 
-  // Laag, onheilspellend gebrom op de achtergrond van het station
-  startAmbient() {
+  // Baslijntjes per deck: 16 stappen, elk getal is een toon (halve tonen boven A, 55 Hz), null = stil
+  music: [
+    [0, null, 0, null, 12, null, 0, null, 3, null, 0, null, 7, null, 5, null],   // hangar: rustig
+    [0, null, null, 3, null, null, 7, null, null, 6, null, null, 3, null, null, null], // lab: unheimisch
+    [0, 0, 12, 0, 0, 10, 0, 0, 7, 0, 0, 8, 0, 7, 5, 3],                            // reactor: opgejaagd
+  ],
+  musicTimer: null,
+
+  // Speelt het baslijntje van een deck: elke 150 ms één stap, en dan opnieuw vanaf het begin
+  startMusic(deck) {
+    const pattern = this.music[deck] || this.music[0];
+    let step = 0;
+    this.musicTimer = setInterval(() => {
+      const n = pattern[step % pattern.length];
+      if (n !== null) this.tone(55 * Math.pow(2, n / 12), 0.14, 'triangle', 0.05);
+      step++;
+    }, 150);
+  },
+
+  // Laag, onheilspellend gebrom op de achtergrond van het station, plus het baslijntje
+  startAmbient(deck = 0) {
     if (!this.ctx || this.ambient || this.muted) return;
+    this.startMusic(deck);
     const gain = this.ctx.createGain();
     gain.gain.value = 0.035;
     const filter = this.ctx.createBiquadFilter();
@@ -117,6 +137,8 @@ const Sfx = {
   },
 
   stopAmbient() {
+    clearInterval(this.musicTimer);
+    this.musicTimer = null;
     if (!this.ambient) return;
     const t = this.ctx.currentTime;
     this.ambient.gain.gain.setValueAtTime(this.ambient.gain.gain.value, t);

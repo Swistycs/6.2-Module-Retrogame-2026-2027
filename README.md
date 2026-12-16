@@ -75,7 +75,8 @@ Levels controleren na een wijziging: `node tools/validate.js`
 | `js/hud.js`         | Wapen, statusbalk, gezichtje en minimap |
 | `js/highscores.js`  | Top 5 in localStorage |
 | `js/menu.js`        | Hoofdmenu, missie- en moeilijkheidskeuze, uitleg, credits en pauzemenu |
-| `js/game.js`        | Game-states (titel, spelen, dood, level klaar, ...) en de gameloop |
+| `js/screens.js`     | Schermen buiten het spelen: score-overzicht, briefing, game over, naam invullen |
+| `js/game.js`        | Game-states (menu, spelen, dood, level klaar, ...) en de gameloop |
 
 ## Planning week 1 (14-18 december 2026)
 

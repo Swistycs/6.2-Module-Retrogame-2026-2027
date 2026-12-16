@@ -10,6 +10,7 @@
 //   gameover   alle levens op
 //   victory    alle decks gehaald
 //   enterName  initialen invullen voor de highscorelijst
+// Het tekenen van de schermen buiten het spelen staat in screens.js.
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -95,7 +96,7 @@ const Game = {
   startLevel() {
     this.setState('play');
     this.message(LEVELS[this.levelIndex].name, 3);
-    Sfx.startAmbient();
+    Sfx.startAmbient(this.levelIndex);
   },
 
   pause() {
@@ -106,7 +107,7 @@ const Game = {
 
   resume() {
     this.state = 'play'; // geen setState: dan komt de fade-in niet opnieuw
-    Sfx.startAmbient();
+    Sfx.startAmbient(this.levelIndex);
   },
 
   quitToMenu() {
@@ -334,13 +335,13 @@ const Game = {
   draw() {
     switch (this.state) {
       case 'menu': return Menu.draw();
-      case 'briefing': return this.drawBriefing();
+      case 'briefing': return Screens.briefing(this);
       case 'paused':
         this.drawPlay();
         return Menu.drawPause();
-      case 'enterName': return this.drawNameEntry();
+      case 'enterName': return Screens.nameEntry(this);
       case 'gameover':
-      case 'victory': return this.drawEnd();
+      case 'victory': return Screens.end(this);
       default: return this.drawPlay();
     }
   },
@@ -419,98 +420,7 @@ const Game = {
     const boss = this.enemies.find((e) => e.type === 'boss' && e.alive && e.state !== 'idle');
     if (boss && this.state === 'play') Hud.drawBossBar(ctx, boss);
 
-    if (this.state === 'levelDone') this.drawLevelDone();
-  },
-
-  drawLevelDone() {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.88)';
-    ctx.fillRect(0, 0, W, VIEW_H);
-
-    const s = this.stats;
-    const pct = (a, b) => (b ? Math.floor((a / b) * 100) : 100) + '%';
-    const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-
-    drawText(ctx, `DECK ${this.levelIndex + 1} VOLTOOID`, W / 2, 14, COLORS.accent, 2, 'center');
-    const rows = [
-      ['VIJANDEN', pct(s.kills, s.totalKills)],
-      ['DATACHIPS', pct(s.chips, s.totalChips)],
-      ['GEHEIMEN', pct(s.secrets, s.totalSecrets)],
-      ['TIJD', fmt(s.time)],
-      ['PAR', fmt(LEVELS[this.levelIndex].par)],
-      ['BONUS', String(this.bonus)],
-    ];
-    rows.forEach(([label, value], i) => {
-      if (this.stateTime < 0.25 * (i + 1)) return; // regels verschijnen één voor één
-      const y = 36 + i * 16;
-      const last = i === rows.length - 1;
-      drawText(ctx, label, 60, y, COLORS.text, 2);
-      drawText(ctx, value, 260, y, last ? COLORS.accent : COLORS.text, 2, 'right');
-    });
-    if (this.stateTime > 1.5 && Math.floor(this.time * 2) % 2 === 0) {
-      drawText(ctx, 'DRUK OP START', W / 2, 140, COLORS.text, 1, 'center');
-    }
-  },
-
-  drawBackground(r, g, b) {
-    ctx.fillStyle = '#05050a';
-    ctx.fillRect(0, 0, W, H);
-    const pulse = 0.5 + 0.5 * Math.sin(this.time * 2);
-    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.15 + pulse * 0.15})`;
-    ctx.fillRect(0, 0, W, H);
-  },
-
-  drawBriefing() {
-    this.drawBackground(160, 20, 30);
-    const level = LEVELS[this.levelIndex];
-    drawText(ctx, 'MISSIE ' + (this.levelIndex + 1), W / 2, 24, COLORS.dim, 1, 'center');
-    drawText(ctx, level.name.replace(/^DECK \d+ - /, ''), W / 2, 36, COLORS.accent, 3, 'center');
-    level.briefing.forEach((line, i) => {
-      // tekst verschijnt regel voor regel, als een bericht dat binnenkomt
-      if (this.stateTime > 0.3 + i * 0.4) drawText(ctx, line, W / 2, 76 + i * 12, COLORS.text, 1, 'center');
-    });
-    drawText(ctx, 'MOEILIJKHEID: ' + this.difficulty.name, W / 2, 140, COLORS.dim, 1, 'center');
-    if (this.stateTime > 0.5 && Math.floor(this.time * 2) % 2 === 0) {
-      drawText(ctx, 'DRUK OP START', W / 2, 166, COLORS.accent, 2, 'center');
-    }
-  },
-
-  drawEnd() {
-    const victory = this.state === 'victory';
-    if (victory) {
-      this.drawBackground(20, 160, 70);
-      drawText(ctx, 'ONTSNAPT!', W / 2, 36, COLORS.accent, 5, 'center');
-      drawText(ctx, 'HET STATION IS VERLOREN', W / 2, 80, COLORS.text, 1, 'center');
-      drawText(ctx, 'MAAR JIJ LEEFT NOG', W / 2, 90, COLORS.text, 1, 'center');
-    } else {
-      this.drawBackground(160, 20, 30);
-      drawText(ctx, 'GAME', W / 2, 30, COLORS.red, 5, 'center');
-      drawText(ctx, 'OVER', W / 2, 62, COLORS.red, 5, 'center');
-      drawText(ctx, 'DE HUURLINGEN HEBBEN HUN WERK GEDAAN', W / 2, 98, COLORS.dim, 1, 'center');
-    }
-    drawText(ctx, 'SCORE', W / 2, 114, COLORS.dim, 1, 'center');
-    drawText(ctx, String(this.player.score), W / 2, 124, COLORS.text, 3, 'center');
-    if (this.stateTime > 1.5 && Math.floor(this.time * 2) % 2 === 0) {
-      drawText(ctx, 'DRUK OP START', W / 2, 170, COLORS.accent, 1, 'center');
-    }
-  },
-
-  drawNameEntry() {
-    this.drawBackground(40, 60, 160);
-    drawText(ctx, 'NIEUWE HIGHSCORE!', W / 2, 24, COLORS.accent, 2, 'center');
-    drawText(ctx, String(this.player.score), W / 2, 48, COLORS.text, 3, 'center');
-
-    const n = this.nameEntry;
-    for (let i = 0; i < 3; i++) {
-      const x = W / 2 - 36 + i * 28;
-      const active = i === n.pos;
-      if (!active || Math.floor(this.time * 4) % 2 === 0) {
-        drawText(ctx, String.fromCharCode(65 + n.letters[i]), x + 6, 88, active ? COLORS.accent : COLORS.text, 4);
-      }
-      ctx.fillStyle = active ? COLORS.accent : COLORS.dim;
-      ctx.fillRect(x + 4, 112, 16, 2);
-    }
-    drawText(ctx, 'OMHOOG/OMLAAG: LETTER KIEZEN', W / 2, 140, COLORS.dim, 1, 'center');
-    drawText(ctx, 'VUUR: VOLGENDE LETTER', W / 2, 150, COLORS.dim, 1, 'center');
+    if (this.state === 'levelDone') Screens.levelDone(this);
   },
 };
 

@@ -78,3 +78,6 @@ Resultaat:
 - Elk deck heeft eigen licht: blauw in de hangar, haperend in het lab, rood alarm in de reactor.
 - In elk deck is een tweede geheime kamer.
 - De kaart laat alleen zien waar je al geweest bent.
+- Baslijntje per deck (Web Audio, in audio.js).
+- Tekenen van de schermen (score-overzicht, briefing, einde, naam) verhuisd naar `js/screens.js`,
+  zodat game.js korter en makkelijker uit te leggen is.
