@@ -73,19 +73,22 @@ const Hud = {
     box('SCORE', player.score, 42, 62);
     box('LIVES', player.lives, 108, 34);
     this.drawFace(ctx, player, W / 2 - 13, y + 5);
-    box('HEALTH', player.health + '%', 178, 58, player.health > 30 ? COLORS.text : COLORS.red);
-    box(WEAPONS[player.weapon].name, player.ammo, 240, 40, player.ammo > 0 ? COLORS.accent : COLORS.red);
+    box('HEALTH', player.health + '%', 178, 50, player.health > 30 ? COLORS.text : COLORS.red);
+    box('AMMO', player.ammo, 232, 36, player.ammo > 0 ? COLORS.accent : COLORS.red);
 
-    // sleutelkaart
-    box('KEY', '', 284, 32);
+    // sleutelkaart: smal vakje, de kaart staat rechtop
+    this.inset(ctx, 272, y + 6, 12, 28);
     if (player.keys.red) {
       ctx.fillStyle = '#d21e1e';
-      ctx.fillRect(292, y + 18, 16, 11);
+      ctx.fillRect(274, y + 12, 8, 14);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(294, y + 20, 5, 3);
-    } else {
-      drawText(ctx, '-', 300, y + 18, COLORS.text, 2, 'center');
+      ctx.fillRect(276, y + 14, 4, 2);
     }
+
+    // plaatje van het wapen dat je vasthoudt
+    this.inset(ctx, 288, y + 6, 28, 28);
+    const icon = WEAPON_ICONS[player.weapon];
+    ctx.drawImage(icon.canvas, Math.round(302 - icon.w / 2), Math.round(y + 20 - icon.h / 2));
   },
 
   // Een gezichtje achter een helm-vizier dat meer beschadigd raakt naarmate je health daalt

@@ -44,6 +44,7 @@ en ga naar http://localhost:8000
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
 - Vijanden laten munitie vallen; eindbaas met levensbalk op deck 3
+- Decoratie in de levels (lampen, vaten, planten, kratten) en posters op de muren
 - Pickups: munitie, medkit, sleutelkaart, datachips (punten), extra leven
 - Score met bonus voor tijd, alle vijanden en alle datachips
 - 3 levens, game over, highscorelijst met initialen (bewaard in de browser)

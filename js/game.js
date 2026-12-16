@@ -319,6 +319,9 @@ const Game = {
 
   drawPlay() {
     const sprites = [];
+    for (const d of this.level.decor) {
+      sprites.push({ x: d.x, y: d.y, tex: SPRITES[d.sprite], scale: d.scale, hang: d.hang, bright: d.hang });
+    }
     for (const item of this.items) if (!item.taken) sprites.push(item.sprite());
     for (const e of this.enemies) sprites.push(e.sprite());
     for (const p of this.projectiles) sprites.push(p.sprite());

@@ -189,6 +189,28 @@ const TEXTURES = {
   10: makeTexture((x, y) => doorPixel(x, y, [96, 70, 78], [130, 12, 18], [200, 30, 30])),
 };
 
+// 12: ingelijste poster van HELIX, het bedrijf achter het station (eigen logo: een dubbele spiraal)
+TEXTURES[12] = makeTexture((x, y) => {
+  if (x < 12 || x > 51 || y < 6 || y > 55) return metalPixel(x, y);
+  // lijst: licht aan de bovenkant, donker aan de onderkant
+  if (x <= 13 || y <= 7) return [210, 170, 70];
+  if (x >= 50 || y >= 54) return [110, 80, 30];
+  // de poster zelf: donkerrood met een lichtere rand
+  if (x === 14 || x === 49 || y === 8 || y === 53) return [60, 8, 12];
+  // logo: twee sinusgolven die om elkaar heen draaien, met dwarsstreepjes ertussen
+  const cy = y - 10;
+  if (cy >= 0 && cy <= 30) {
+    const a = 32 + Math.sin(cy * 0.3) * 9;
+    const b = 32 - Math.sin(cy * 0.3) * 9;
+    if (Math.abs(x - a) < 1.6) return [250, 245, 235];
+    if (Math.abs(x - b) < 1.6) return [200, 205, 215];
+    if (cy % 4 === 0 && x > Math.min(a, b) && x < Math.max(a, b)) return [150, 40, 45];
+  }
+  // naam eronder als een witte balk met "letters" (gaatjes)
+  if (y >= 44 && y <= 48 && x >= 20 && x <= 43) return (x - 20) % 5 === 4 ? [120, 15, 20] : [240, 235, 225];
+  return [150 + hash(x, y, 40) * 20, 18, 24];
+});
+
 // 11: geheim paneel ziet er precies uit als een gewone metalen muur
 TEXTURES[11] = TEXTURES[1];
 

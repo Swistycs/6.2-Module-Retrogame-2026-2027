@@ -171,7 +171,7 @@ const Raycaster = {
     return { screenX: (W / 2) * (1 + tx / depth), depth };
   },
 
-  // Elke sprite: { x, y, tex, scale, float (zweeft in het midden), bright (geen schaduw), tint (wit oplichten) }
+  // Elke sprite: { x, y, tex, scale, float (zweeft in het midden), hang (aan het plafond), bright (geen schaduw), tint (wit oplichten) }
   drawSprites(player, sprites) {
     const visible = [];
     for (const s of sprites) {
@@ -186,7 +186,8 @@ const Raycaster = {
     const buf = this.buf;
     const size = (VIEW_H / p.depth) * (s.scale || 1);
     const floorY = VIEW_H / 2 + VIEW_H / (2 * p.depth); // waar de vloer op deze afstand zit
-    const top = s.float ? VIEW_H / 2 - size / 2 : floorY - size;
+    const ceilY = VIEW_H / 2 - VIEW_H / (2 * p.depth); // waar het plafond op deze afstand zit
+    const top = s.hang ? ceilY : s.float ? VIEW_H / 2 - size / 2 : floorY - size;
     const left = p.screenX - size / 2;
 
     const x0 = Math.max(0, Math.floor(left)), x1 = Math.min(W, Math.ceil(left + size));

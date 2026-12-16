@@ -179,3 +179,42 @@ const FLASH_ART = {
   ], { g: [57, 255, 136], W: [190, 255, 210], w: [255, 255, 255] }),
 };
 FLASH_ART.rotor = FLASH_ART.pistol; // zelfde gele flits, maar heel snel achter elkaar
+
+// Kleine plaatjes van de wapens voor het vakje rechts in de HUD
+const ICON_PAL = { ...GUN_PAL, o: [240, 120, 20], O: [30, 30, 30] };
+const WEAPON_ICONS = {
+  knife: makeArt('iconKnife', [
+    '..........kkkkkkkkkkkkk',
+    'kkkkkkkkkkhhhhhhhhhhllk',
+    'kdmmmmdkkklllllllllkk',
+    'kkkkkkkk.kkkkkkkkkk',
+  ], ICON_PAL),
+  pistol: makeArt('iconPistol', [
+    '.kkkkkkkkkkkkkkk',
+    'kmllllllllllllmk',
+    'kddddddddcddddk',
+    '.kkkkkkdddkkkk',
+    '.....kdddk',
+    '.....kdddk',
+    '....kdddk',
+    '....kkkk',
+  ], ICON_PAL),
+  rifle: makeArt('iconRifle', [
+    '..kkkkkkkkkkkkkkkkkkkk',
+    'kkmllllllllllllllllmk',
+    'kdddvvvddddvvvddddddk',
+    'kkkkkkddddkkkkkkdddk',
+    '......kddk.....kddk',
+    '......kkkk.....kddk',
+    '...............kkk',
+  ], ICON_PAL),
+  rotor: makeArt('iconRotor', [
+    'kkkkkkkkkkkkkkkkkkkkkkk',
+    'klllllllllllllllkdddddk',
+    'kkkkkkkkkkkkkkkkkoOoOok',
+    'klllllllllllllllkdddddk',
+    'kkkkkkkkkkkkkkkkkkkkddk',
+    '..................kddk',
+    '..................kkkk',
+  ], ICON_PAL),
+};

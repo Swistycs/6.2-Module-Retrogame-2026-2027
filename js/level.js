@@ -10,7 +10,16 @@ const isDoorTile = (t) => t === DOOR || t === RED_DOOR || t === SECRET;
 // Tekens in de level-tekst. Zie levels.js voor de uitleg.
 const TILE_CODES = {
   '#': 1, H: 2, C: 3, B: 4, E: EXIT, V: 6, I: 7, W: 8,
-  D: DOOR, R: RED_DOOR, S: SECRET,
+  D: DOOR, R: RED_DOOR, S: SECRET, L: 12,
+};
+
+// Decoratie: staat in de wereld maar doet verder niets.
+// solid = je kunt er niet doorheen lopen (de hele tegel is dan geblokkeerd), hang = hangt aan het plafond
+const DECOR_CODES = {
+  o: { sprite: 'lamp', solid: false, hang: true, scale: 0.6 },
+  u: { sprite: 'barrel', solid: true, scale: 0.7 },
+  p: { sprite: 'plant', solid: true, scale: 0.8 },
+  x: { sprite: 'crate', solid: true, scale: 0.75 },
 };
 const SPAWN_CODES = {
   c: 'officer', g: 'soldier', b: 'heavy', X: 'boss',
@@ -24,6 +33,8 @@ class Level {
     this.grid = [];
     this.doors = {};
     this.spawns = [];
+    this.decor = [];
+    this.blockers = new Set(); // tegels met een vat, plant of krat erop
     this.start = { x: 1.5, y: 1.5 };
 
     for (let y = 0; y < this.height; y++) {
@@ -34,6 +45,10 @@ class Level {
         this.grid[y].push(tile);
         if (ch === 'P') this.start = { x: x + 0.5, y: y + 0.5 };
         if (SPAWN_CODES[ch]) this.spawns.push({ kind: SPAWN_CODES[ch], x: x + 0.5, y: y + 0.5 });
+        if (DECOR_CODES[ch]) {
+          this.decor.push({ ...DECOR_CODES[ch], x: x + 0.5, y: y + 0.5 });
+          if (DECOR_CODES[ch].solid) this.blockers.add(x + ',' + y);
+        }
         if (isDoorTile(tile)) {
           this.doors[x + ',' + y] = {
             x, y, open: 0, target: 0, timer: 0,
@@ -141,6 +156,7 @@ class Level {
 
   // Kan een vijand over deze tegel lopen? (deuren die niet op slot zitten gaan vanzelf open)
   passable(x, y) {
+    if (this.blockers.has(x + ',' + y)) return false;
     const t = this.tile(x, y);
     if (t === 0) return true;
     if (isDoorTile(t)) {
@@ -183,7 +199,11 @@ class Level {
 }
 
 // Botst een rondje met straal r op positie (x, y) ergens tegenaan? (we checken de 4 hoeken)
+// Kogels vliegen over de decoratie heen, maar lopen kan er niet doorheen
 function blockedAt(x, y, r, level) {
+  for (const [cx, cy] of [[x - r, y - r], [x + r, y - r], [x - r, y + r], [x + r, y + r]]) {
+    if (level.blockers.has(Math.floor(cx) + ',' + Math.floor(cy))) return true;
+  }
   return level.isSolid(x - r, y - r) || level.isSolid(x + r, y - r) ||
          level.isSolid(x - r, y + r) || level.isSolid(x + r, y + r);
 }

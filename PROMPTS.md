@@ -50,3 +50,10 @@ mes als je munitie op is (stil, geen munitie), rotorkanon als vierde wapen (gehe
 en deck 3), wapens doorwisselen, vijanden laten munitie vallen, eindbaas Commandant Kraal op deck 3
 met levensbalk. Vijanden zijn hooguit eens per halve seconde "van slag", zodat snelle wapens ze
 niet eindeloos kunnen stilzetten.
+
+3. "Maak het nog iets meer zo" (met een screenshot van Wolfenstein 3D erbij)
+
+Niet nagemaakt: geen vlaggen, portretten, stenen muren of HUD uit die game. Wel het algemene
+gevoel van volle kamers, met eigen spullen: hanglampen aan het plafond, vaten, planten en kratten
+(die je niet door kunt lopen), ingelijste posters van het bedrijf HELIX op de muren en een vakje
+met een plaatje van je wapen in de HUD.

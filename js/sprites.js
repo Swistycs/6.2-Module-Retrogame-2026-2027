@@ -163,6 +163,7 @@ const ITEM_PAL = {
   w: [230, 230, 230], W: [170, 170, 180], R: [220, 30, 30], r: [140, 15, 20], g: [90, 90, 100],
   k: [60, 65, 80], K: [130, 140, 160], c: [0, 230, 255], C: [0, 140, 200], y: [255, 210, 40],
   Y: [180, 140, 20], G: [40, 160, 60], b: [30, 30, 35], v: [57, 255, 136],
+  n: [140, 80, 25], N: [200, 120, 40],
 };
 
 const SPRITES = {
@@ -257,6 +258,74 @@ const SPRITES = {
     '..kkkkkkkk.bb.k.',
     '...........bb...',
     '................',
+  ], ITEM_PAL),
+
+  // ---------- decoratie ----------
+  lamp: makeSprite('lamp', [
+    '.......kk.......',
+    '.......kk.......',
+    '.......kk.......',
+    '.....KKKKKK.....',
+    '....KkkkkkkK....',
+    '...kYYYYYYYYk...',
+    '..kyyyyyyyyyyk..',
+    '..kkkkkkkkkkkk..',
+    '...wwwwwwwwww...',
+    '....y.y..y.y....',
+    '...y..y..y..y...',
+    ...blank(5),
+  ], ITEM_PAL),
+
+  barrel: makeSprite('barrel', [
+    ...blank(4),
+    '....kkkkkkkk....',
+    '...kGGGGGGGGk...',
+    '...kGvGGGGvGk...',
+    '...kkkkkkkkkk...',
+    '...kGGyyyyGGk...',
+    '...kGGybbyGGk...',
+    '...kGGyyyyGGk...',
+    '...kkkkkkkkkk...',
+    '...kGGGGGGGGk...',
+    '...kGvGGGGvGk...',
+    '...kGGGGGGGGk...',
+    '....kkkkkkkk....',
+  ], ITEM_PAL),
+
+  plant: makeSprite('plant', [
+    '.......v........',
+    '....v..Gv..v....',
+    '.....vGGvGv.....',
+    '..vG..GvGG..Gv..',
+    '...GvGGvGGvGG...',
+    '.v..GGvGGGvG..v.',
+    '..GvGGGvGvGGvG..',
+    '...GGvGGGGGvG...',
+    '....GGGnnGGG....',
+    '.......nn.......',
+    '.....kkkkkk.....',
+    '....kWWWWWWk....',
+    '....kWwwwwWk....',
+    '.....kWWWWk.....',
+    '.....kWWWWk.....',
+    '......kkkk......',
+  ], ITEM_PAL),
+
+  crate: makeSprite('crate', [
+    ...blank(3),
+    '..kkkkkkkkkkkk..',
+    '..kNNNNNNNNNNk..',
+    '..kNnnnnnnnnNk..',
+    '..kNnNnnnnNnNk..',
+    '..kNnnNnnNnnNk..',
+    '..kNnnnNNnnnNk..',
+    '..kNnnnNNnnnNk..',
+    '..kNnnNnnNnnNk..',
+    '..kNnNnnnnNnNk..',
+    '..kNnnnnnnnnNk..',
+    '..kNNNNNNNNNNk..',
+    '..kkkkkkkkkkkk..',
+    ...blank(1),
   ], ITEM_PAL),
 
   life: makeSprite('life', [
