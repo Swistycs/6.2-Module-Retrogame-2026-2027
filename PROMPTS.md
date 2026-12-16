@@ -135,3 +135,25 @@ Geen kopie van hun bewakers (uniformen, helmen en thema zijn hun ontwerp). Wel d
 - Nieuw pijnframe: dichtgeknepen ogen en open mond zolang `painTimer` loopt.
 - Meer detail: schouderstukken, borstzakken, gesp, hoge laarzen met glans.
 - Getest: line-up in de browser, validator OK, bot haalt deck 1-4 elke keer.
+
+12. "Kan je zorgen dat het eigen Duitse kreten zijn in plaats van elke keer 'oww'?"
+
+Resultaat: `js/speech.js`, een eigen mini-spraaksynthesizer (geen opnames, geen originele geluiden).
+Een woord is een rijtje klanken: klinkers via drie formanten, s/sch/ch via gefilterde ruis,
+t/k/p als stilte plus ruisstoot, en de Duitse keel-r als trillende stem. Elk type roept
+eigen woorden ("Halt!", "Alarm!", "Da ist er!", "Sofort!", "Jetzt!", "Feuer!", "Schnell!"),
+pijn ("Au!", "Ach!", "Uff!") en sterven ("Nein!", "Hilfe!", "Ach nein!"). De baas roept
+"Eindringling!" en zegt "Unmöglich!" als hij valt. audio.js kiest willekeurig een variant.
+Getest door het volume en de frequenties per 20 ms te bekijken (klinkers, sisklanken en
+ploffers in de juiste verhouding).
+
+13. "Ik wil geen rondvliegende robots meer, maar echte Duitse generaals met Duitse namen."
+
+Resultaat:
+- De drone is weg. Op deck 4 en 5 staan nu generaals: lange grijze jas, pet met goud,
+  rode kraagspiegels, medailles. Taaier dan een officier en ze schieten twee kogels tegelijk.
+- Elke generaal heeft een verzonnen Duitse naam (VOGEL, RICHTER, ALBRECHT, LORENZ, ...).
+  Die zie je als hij je ziet ("GENERAL VOGEL HEEFT JE GEZIEN!") en als hij valt.
+- De eindbaas heet nu General von Stahl.
+- Eigen uniformen en verzonnen namen: geen echte historische personen en geen nazisymbolen.
+- Getest: line-up in de browser, validator OK, bot haalt deck 4 en 5.

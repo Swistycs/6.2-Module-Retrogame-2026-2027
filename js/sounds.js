@@ -155,26 +155,8 @@ const SOUND_RECIPES = {
   hurt: () => grunt(120),
   die: () => groan(170, 1.2),
 
-  // --- vijanden (stemmen zonder woorden) ---
-  alert_soldier: () => bark(135, 0.32),
-  alert_officer: () => bark(175, 0.26),
-  alert_heavy: () => bark(90, 0.45),
-  alert_boss: () => bark(65, 0.9),
-  pain_soldier: () => grunt(150),
-  pain_officer: () => grunt(190),
-  pain_heavy: () => grunt(95),
+  // --- vijanden: de Duitse kreten staan in speech.js ---
   pain_boss: () => grunt(70),
-  die_soldier: () => groan(160, 0.6),
-  die_officer: () => groan(200, 0.5),
-  die_heavy: () => groan(100, 0.9),
-  die_boss: () => groan(75, 1.6),
-  die_drone: () => { // kortsluiting en een dalende piep
-    let phase = 0;
-    return makeSound(0.5, (t) => {
-      phase += (900 * decay(t, 5) + 80) / RATE;
-      return ((phase % 1 < 0.5 ? 0.5 : -0.5) + noise() * (Math.random() < 0.3 ? 1 : 0)) * (1 - t / 0.5);
-    });
-  },
   enemyShot: () => {
     let phase = 0;
     return makeSound(0.2, (t) => { phase += (200 + 900 * decay(t, 15)) / RATE; return Math.sin(phase * 2 * Math.PI) * decay(t, 10); });

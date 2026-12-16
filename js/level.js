@@ -22,7 +22,7 @@ const DECOR_CODES = {
   x: { sprite: 'crate', solid: true, scale: 0.75 },
 };
 const SPAWN_CODES = {
-  c: 'officer', g: 'soldier', b: 'heavy', d: 'drone', X: 'boss',
+  c: 'officer', g: 'soldier', b: 'heavy', d: 'general', X: 'boss',
   a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life', m: 'rotor',
 };
 

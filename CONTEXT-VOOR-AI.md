@@ -52,6 +52,7 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 | `js/input.js` | Toetsenbord en gamepad omzetten naar acties (`pressed`, `down`) |
 | `js/audio.js` | `Sfx`: geluid afspelen, melodietjes en muziek (Web Audio) |
 | `js/sounds.js` | Recepten voor alle geluidseffecten: sample voor sample uitgerekend, 8-bit/11 kHz |
+| `js/speech.js` | Mini-spraaksynthesizer: Duitse kreten van de bewakers, opgebouwd uit klanken (formanten, ruis, ploffers) |
 | `js/particles.js` | Bloedspatten |
 | `js/textures.js` | Muur-, vloer- en plafondtextures, gemaakt met code |
 | `js/sprites.js` | Sprites van vijanden, spullen en decoratie, plus Scale2x en diepte |
@@ -76,8 +77,8 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
   - officier: snel en zwak, witte pet;
   - soldaat: de standaardvijand; vanaf deck 2 draagt hij een geweer dat hij laat vallen;
   - heavy: helm en vest, veel health, drie schoten tegelijk en een klap van dichtbij; vanaf deck 3 laat hij zijn rotorkanon vallen;
-  - drone: zweeft, snel en zwak (vanaf deck 4);
-  - eindbaas **Commandant Kraal** op deck 5: schiet een waaier van 5 schoten en heeft een levensbalk.
+  - generaal (deck 4-5): grijze jas, taai, twee kogels tegelijk; elk heeft een verzonnen Duitse naam (GENERAL VOGEL, RICHTER, ...);
+  - eindbaas **General von Stahl** op deck 5: schiet een waaier van 5 schoten en heeft een levensbalk.
 - **Wapens:**
   - mes: stil, geen munitie;
   - pistool;
@@ -85,7 +86,7 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
   - rotorkanon: heel snel.
   - Als de munitie op is, schakel je automatisch over op het mes.
 - **Einde:** eindfilmpje (capsule, ontploffend station) met totaalscores over alle decks.
-- **Baas:** de lift op deck 5 zit op slot tot Kraal verslagen is; onder 50% health gaat hij naar fase 2.
+- **Baas:** de lift op deck 5 zit op slot tot von Stahl verslagen is; onder 50% health gaat hij naar fase 2.
 - **Sfeer:** eigen licht per deck (blauw, haperend, rood alarm) en een baslijntje per deck. Twee geheimen per deck. De kaart toont alleen ontdekte gebieden.
 - **Spullen:** munitie of het wapen van een gevallen bewaker (als je dat nog niet hebt), medkit, sleutelkaart, datachips (punten), extra leven.
 - **Decoratie:** hanglampen, vaten, planten en kratten. Vaten, planten en kratten blokkeren hun tegel. Op de muren hangen posters van het bedrijf HELIX.

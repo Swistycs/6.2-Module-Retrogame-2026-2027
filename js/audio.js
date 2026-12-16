@@ -32,7 +32,7 @@ const Sfx = {
   // Speel een uitgerekend geluid af. De toonhoogte varieert een beetje, zodat
   // tien schoten achter elkaar niet precies hetzelfde klinken.
   play(name, vol = 0.5, vary = 0.06) {
-    const buffer = this.buffers[name];
+    const buffer = this.buffers[name] || this.variant(name);
     if (!this.ctx || this.muted || !buffer) return;
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
@@ -41,6 +41,13 @@ const Sfx = {
     gain.gain.value = vol;
     src.connect(gain).connect(this.ctx.destination);
     src.start();
+  },
+
+  // Kies willekeurig een van de varianten naam_0, naam_1, ... (zoals de kreten uit speech.js)
+  variant(name) {
+    let count = 0;
+    while (this.buffers[name + '_' + count]) count++;
+    return count ? this.buffers[name + '_' + Math.floor(Math.random() * count)] : null;
   },
 
   // Eén toon: frequentie, duur, golfvorm, volume en eventueel een glijdende toonhoogte
@@ -116,13 +123,11 @@ const Sfx = {
 
   // --- vijanden: elk type heeft een eigen stem (zie sounds.js) ---
   alert(type) {
-    if (type === 'drone') { this.melody([1400, 1800, 1400], 60, 0.05, 'square', 0.03); return; }
     this.play('alert_' + type, 0.55, 0.08);
   },
   enemyShoot() { this.play('enemyShot', 0.25, 0.1); },
   enemyPain(type) {
-    if (type === 'drone') this.tone(900, 0.06, 'square', 0.03);
-    else this.play('pain_' + type, 0.45, 0.1);
+    this.play('pain_' + type, 0.45, 0.1);
   },
   enemyDie(type) { this.play('die_' + type, 0.6, 0.06); },
   melee() { this.play('melee', 0.6); },

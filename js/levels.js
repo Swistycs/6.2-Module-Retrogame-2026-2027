@@ -8,7 +8,7 @@
 //   S  geheim paneel: lijkt een muur, schuift open met "gebruiken"
 //   E  uitgang (lift): loop ertegenaan en druk op "gebruiken"
 //
-//   c  officier   g  soldaat    b  heavy    d  drone    X  eindbaas (commandant)
+//   c  officier   g  soldaat    b  heavy    d  generaal X  eindbaas (generaal von Stahl)
 //   a  munitie    h  medkit    k  rode sleutelkaart    $  datachip
 //   r  plasmageweer           m  rotorkanon    l  extra leven
 //   o  plafondlamp   u  vat    p  plant    x  krat   (vat, plant en krat blokkeren de tegel)
@@ -124,7 +124,7 @@ const LEVELS = [
     name: 'DECK 4 - VERBLIJVEN',
     briefing: [
       'HIER SLIEP DE BEMANNING. NU IS HET STIL.',
-      'DE HUURLINGEN HEBBEN BEWAKINGSDRONES LOSGELATEN.',
+      'HIER ZIJN OOK DE GENERAALS. ZE ZIJN TAAI.',
       'ZOEK DE SLEUTELKAART IN DE HUTTEN',
       'EN VECHT JE DOOR DE KANTINE NAAR DE LIFT.',
     ],
@@ -142,7 +142,7 @@ const LEVELS = [
       '#............o..........c.o..#',
       '####D#####D#####D#####D####D##',
       '#......#.....#x...h#.....#...#',
-      '#.a....#...d.#.....#..c..#...#',
+      '#.a....#...c.#.....#..c..#...#',
       '#....g.#.....#..g..#.....#.a.#',
       '#x.....#u...r#.....#u...$#..p#',
       '##K#D#######K########K########',
@@ -150,7 +150,7 @@ const LEVELS = [
       '#.h......x...g....#....b.....#',
       'L.....o.g.........R..........#',
       '#.........b.o.....#.....o....E',
-      '#..c.....x....d.a.#..d....c..#',
+      '#..c.....x....d.a.#..c....c..#',
       '#u.....$..........#x........u#',
       '#####S###L##############S#####',
       '##.$...$.############.a...$.##',
@@ -162,7 +162,7 @@ const LEVELS = [
     name: 'DECK 5 - COMMANDOBRUG',
     briefing: [
       'DE BRUG. ACHTER DE RAMEN WACHT DE CAPSULE.',
-      'COMMANDANT KRAAL BEWAAKT HAAR ZELF.',
+      'GENERAL VON STAHL BEWAAKT HAAR ZELF.',
       'DE LIFT NAAR DE CAPSULE OPENT PAS ALS HIJ VALT.',
       'DIT IS JE LAATSTE KANS. GA!',
     ],
@@ -181,7 +181,7 @@ const LEVELS = [
       '#p.......u#p.......p#.......$#',
       '#.......$.#..b....h.#..g.....#',
       '#....g....D....o....D....o...#',
-      '#...o.....#....d....#...d.k..#',
+      '#...o.....#....d....#...c.k..#',
       '#.h.....d.#.$....c..#.a....c.#',
       '#.........#.........#x......u#',
       '#####D######K##D##K######D####',
@@ -189,7 +189,7 @@ const LEVELS = [
       '#..P......#.a.....a.#.....h..#',
       '#......a..#...g.....#...g....#',
       '#....o....#....o....#....o...#',
-      '#.........#..h..rc..#.$....d.#',
+      '#.........#..h..rc..#.$....c.#',
       '#x.......u#.........#.......p#',
       '#####S###################S####',
       '##.$...a.############.$...a.##',

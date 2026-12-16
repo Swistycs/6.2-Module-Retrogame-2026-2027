@@ -66,7 +66,7 @@ const HEAVY_PAL = {
   ...GUARD_PAL,
   c: [52, 58, 42], C: [96, 106, 76], u: [50, 54, 40], U: [34, 36, 26],
 };
-// commandant Kraal: kaal hoofd, lange zwarte jas met goud
+// generaal von Stahl (eindbaas): kaal hoofd, lange zwarte jas met goud
 const BOSS_PAL = {
   ...GUARD_PAL,
   c: [196, 146, 110], C: [228, 182, 142], s: [196, 146, 110], S: [150, 104, 76],
@@ -177,43 +177,47 @@ const HEAVY_DEAD = [
   'RRRRaaaaaaGGGGRR',
 ];
 
-// Bewakingsdrone: zweeft, met twee rotors en één rood oog
-//   K rotorblad   k omlijning   a/A romp   v/V oog   w oog fel (schiet)   y lampje   g/G antenne
-const DRONE_PAL = {
-  K: [150, 160, 180], k: [22, 22, 26], a: [78, 88, 108], A: [130, 140, 162], v: [255, 50, 40], V: [140, 20, 20],
-  w: [255, 230, 200], y: [220, 180, 40], g: [28, 28, 34], G: [88, 92, 104],
+// Generaal: lange grijze jas, pet met goud, rode kraagspiegels, medailles en een pistool
+//   r rood (kraag en broekstreep)
+const GENERAL_PAL = {
+  ...GUARD_PAL,
+  c: [30, 30, 36], C: [122, 126, 132], s: [214, 168, 132], S: [164, 118, 90],
+  u: [112, 116, 120], U: [74, 78, 84], r: [176, 30, 30], k: [16, 14, 14],
 };
-const DRONE_FLY = [
-  '................',
-  '..kk........kk..',
-  '.KKKK......KKKK.',
-  '..kk..kkkk..kk..',
-  '...k.kAAAAk.k...',
-  '....kAaaaaAk....',
-  '...kAaVvvVaAk...',
-  '...kAavVVvaAk...',
-  '...kAaVvvVaAk...',
-  '....kAaaaaAk....',
-  '.....kAyyAk.....',
-  '......kGGk......',
-  '.......gg.......',
-  ...blank(3),
+const GENERAL_WALK = [
+  '......CCCC......',
+  '....CCCCCCCC....',
+  '....ccyyyycc....',
+  '.....ssssss.....',
+  '.....seSSes.....',
+  '.....ssSSss.....',
+  '......smms......',
+  '..yuuurSSruuuy..',
+  '..uuUyyuyuuUuu..',
+  '..uuUrryuuuUuGg.',
+  '..ss.uttyttusG..',
+  '.....uuuyuuu....',
+  '.....uUuuuUu....',
+  '.....uru.uru....',
+  '.....kkk.kkk....',
+  '....kkAk.kkAk...',
 ];
-const DRONE_SPIN = { // rotors in een andere stand: zo lijken ze te draaien
-  1: '.k..k......k..k.',
-  2: '..KK........KK..',
+const GENERAL_LEGS = {
+  13: '....uru...uru...',
+  14: '....kkk...kkk...',
+  15: '...kkAk...kkAk..',
 };
-const DRONE_AIM = {
-  6: '...kAawwwwaAk...',
-  7: '...kAawwwwaAk...',
-  8: '...kAawwwwaAk...',
+const GENERAL_AIM = {
+  8: '..uuUyyGGuuUuu..',
+  9: '..uuUrGwwGuuUu..',
+  10: '..ss.uGGGGu.ss..',
 };
-const DRONE_DEAD = [
+const GENERAL_DEAD = [
   ...blank(12),
-  '....kkAAAAkk....',
-  '..KkAaVvvVaAkK..',
-  '.ykAaaaaaaaaAky.',
-  '..kkkkkkkkkkkk..',
+  '...CCcc.........',
+  '..CcssuuyUuuu.kk',
+  '.RseSsuUrrUuuukk',
+  'RRRRRuuuuuuuGgRR',
 ];
 
 // Maakt alle frames voor één soort soldaat
@@ -242,7 +246,7 @@ const SPRITES = {
   officer: soldierArt('officer', OFFICER_ROWS, GUARD_LEGS, GUARD_AIM, GUARD_DEAD, OFFICER_PAL, GUARD_PAIN, GUARD_FIRE),
   soldier: soldierArt('soldier', GUARD_WALK, GUARD_LEGS, GUARD_AIM, GUARD_DEAD, GUARD_PAL, GUARD_PAIN, GUARD_FIRE),
   heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL, HEAVY_PAIN, HEAVY_FIRE),
-  drone: soldierArt('drone', DRONE_FLY, DRONE_SPIN, DRONE_AIM, DRONE_DEAD, DRONE_PAL),
+  general: soldierArt('general', GENERAL_WALK, GENERAL_LEGS, GENERAL_AIM, GENERAL_DEAD, GENERAL_PAL, GUARD_PAIN, GUARD_FIRE),
   // de baas: vorm van de zware bewaker, maar kaal, met een litteken en gouden schouderstukken
   boss: soldierArt('boss', changeRows(HEAVY_WALK, {
     0: '................',
@@ -418,7 +422,7 @@ const SPRITES = {
 };
 
 // Sterfanimatie per vijand: twee tussenframes tussen "pijn" en "dood op de grond"
-for (const type of ['officer', 'soldier', 'heavy', 'boss', 'drone']) {
+for (const type of ['officer', 'soldier', 'heavy', 'general', 'boss']) {
   const art = SPRITES[type];
   art.dying = [collapse(art.attack, 0.35, 40), collapse(art.walk[0], 0.75, 41)];
 }

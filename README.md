@@ -47,7 +47,8 @@ De standaardtoetsen zijn de klassieke indeling van vroege-jaren-90-shooters.
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
 - 5 decks: Hangar, Laboratorium, Reactor, Verblijven en Commandobrug
-- Vijanden: menselijke bewakers (officier, soldaat, heavy) met schiet- en pijnframes, zwevende drone en eindbaas Commandant Kraal (deck 5, met levensbalk en tweede fase)
+- Vijanden: menselijke bewakers (officier, soldaat, heavy) met schiet- en pijnframes, generaals met Duitse namen (deck 4-5) en eindbaas General von Stahl (deck 5, met levensbalk en tweede fase)
+- Bewakers roepen Duitse kreten ("Halt!", "Alarm!", "Nein!"), uitgerekend met een eigen mini-spraaksynthesizer
 - Bewakers laten munitie vallen, of hun wapen als je dat nog niet hebt (geweer vanaf deck 2, rotorkanon vanaf deck 3)
 - Eindfilmpje met de ontsnapping en je totaalscores
 - Decoratie in de levels (lampen, vaten, planten, kratten) en posters op de muren
@@ -72,6 +73,7 @@ Levels controleren na een wijziging: `node tools/validate.js`
 | `js/textures.js`    | Muur-textures, met code gegenereerd |
 | `js/sprites.js`     | Pixel-art van vijanden en spullen, als tekst |
 | `js/sounds.js`      | Recepten voor alle geluidseffecten (8-bit, 11 kHz, uitgerekend met code) |
+| `js/speech.js`      | Mini-spraaksynthesizer: Duitse kreten uit klanken (formanten en ruis) |
 | `js/weaponart.js`   | Pixel-art van de wapens in je hand en het mondingsvuur |
 | `js/level.js`       | Level-grid, botsingen, deuren, zichtlijn en pathfinding |
 | `js/levels.js`      | De drie levels als tekst (teken je eigen level!) |

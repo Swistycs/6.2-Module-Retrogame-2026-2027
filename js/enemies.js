@@ -1,4 +1,4 @@
-// Vijanden (bewakers van het bedrijf, drones en de commandant) en hun kogels.
+// Vijanden (bewakers, generaals en generaal von Stahl) en hun kogels.
 //
 // Elke vijand heeft een "state" (toestand):
 //   idle   = staat stil tot hij je ziet of hoort
@@ -7,6 +7,10 @@
 //   dying  = zakt in elkaar (korte animatie)
 //   dead   = ligt op de grond
 // Na een treffer is hij heel even van slag (painTimer).
+
+// Verzonnen Duitse namen voor de generaals. Elke generaal krijgt de volgende uit het rijtje.
+const GENERAL_NAMES = ['VOGEL', 'RICHTER', 'ALBRECHT', 'LORENZ', 'BERGMANN', 'KRAUSE', 'HOFFMANN', 'SCHREIBER'];
+let generalCount = 0;
 
 const ENEMY_TYPES = {
   officer: { // snel, schiet vaak, weinig health
@@ -24,13 +28,13 @@ const ENEMY_TYPES = {
     attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
   },
-  drone: { // zwevende bewakingsdrone: snel en zwak, laat geen munitie vallen
-    hp: 22, speed: 2.4, scale: 0.6, score: 150, float: true,
-    attack: 'shoot', range: 6, damage: [4, 8], cooldown: 1.0, windup: 0.2,
-    keepDistance: 2.5, shots: 1, drop: null,
+  general: { // generaal (vanaf deck 4): taai, schiet twee kogels tegelijk, heeft een eigen naam
+    hp: 90, speed: 1.5, scale: 1.0, score: 800,
+    attack: 'shoot', range: 9, damage: [7, 12], cooldown: 1.1, windup: 0.35,
+    keepDistance: 3, shots: 2,
   },
-  boss: { // eindbaas van deck 3: commandant Kraal. Schiet een brede waaier en voelt bijna geen pijn
-    hp: 750, speed: 1.0, scale: 1.3, score: 5000, name: 'COMMANDANT KRAAL',
+  boss: { // eindbaas van deck 5: generaal von Stahl. Schiet een brede waaier en voelt bijna geen pijn
+    hp: 750, speed: 1.0, scale: 1.3, score: 5000, name: 'GENERAL VON STAHL',
     attack: 'shoot', range: 11, damage: [9, 15], cooldown: 1.3, windup: 0.45,
     keepDistance: 0, shots: 5, meleeRange: 1.5, meleeDamage: [25, 35], pain: 0, drop: null,
   },
@@ -44,6 +48,8 @@ class Enemy {
     this.y = y;
     this.hp = Math.round(this.def.hp * Game.difficulty.hp);
     this.maxHp = this.hp;
+    // een generaal heeft een naam, die zie je als hij je ziet en als hij valt
+    this.name = type === 'general' ? 'GENERAL ' + GENERAL_NAMES[generalCount++ % GENERAL_NAMES.length] : null;
     // Welk wapen draagt hij? Dat laat hij vallen als jij het nog niet hebt.
     this.carries = this.def.carries && Game.levelIndex >= this.def.carriesFrom ? this.def.carries : null;
     this.state = 'idle';
@@ -71,6 +77,7 @@ class Enemy {
     if (this.state !== 'idle') return;
     this.state = 'chase';
     Sfx.alert(this.type);
+    if (this.name) Game.message(this.name + ' HEEFT JE GEZIEN!', 2);
   }
 
   hurt(damage, game) {
@@ -99,7 +106,7 @@ class Enemy {
     if (this.type === 'boss' && !this.enraged && this.hp < this.maxHp / 2) {
       this.enraged = true;
       this.def = { ...this.def, speed: 1.5, cooldown: 0.85, windup: 0.3, shots: 7 };
-      game.message('KRAAL WORDT WOEDEND!', 3);
+      game.message('VON STAHL WORDT WOEDEND!', 3);
       game.shake = 5;
       Sfx.alert('boss');
     }
@@ -258,10 +265,8 @@ class Enemy {
     else if (this.painTimer > 0) tex = art.pain;
     else if (this.fireFlash > 0) tex = art.fire;
     else if (this.state === 'attack') tex = art.attack;
-    else if (this.state === 'chase' || this.wander || this.def.float) tex = art.walk[Math.floor(this.anim * 5) % 2];
-    // een drone zweeft zolang hij leeft; kapot ligt hij op de grond
-    const float = this.def.float && this.alive;
-    return { x: this.x, y: this.y, tex, scale: this.def.scale, float, tint: this.hitFlash > 0 };
+    else if (this.state === 'chase' || this.wander) tex = art.walk[Math.floor(this.anim * 5) % 2];
+    return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.hitFlash > 0 };
   }
 }
 

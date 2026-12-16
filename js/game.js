@@ -69,6 +69,7 @@ const Game = {
     this.player.placeAt(this.level.start.x, this.level.start.y);
 
     this.enemies = [];
+    generalCount = index * 2; // zo heeft elk deck altijd dezelfde generaals
     this.items = [];
     this.projectiles = [];
     let common = 0; // geteld voor de makkelijkste moeilijkheid, die een deel overslaat
@@ -182,8 +183,9 @@ const Game = {
       drop.dropped = true;
       this.items.push(drop);
     }
+    if (enemy.name) this.message(enemy.name + ' IS VERSLAGEN!', 3);
     if (enemy.type === 'boss') {
-      this.message('DE COMMANDANT IS VERSLAGEN!', 4);
+      this.message('GENERAL VON STAHL IS VERSLAGEN!', 4);
       this.flashScreen('#ffffff', 0.6);
       this.shake = 6;
     }
@@ -199,7 +201,7 @@ const Game = {
   tryExit() {
     if (this.enemies.some((e) => e.type === 'boss' && e.alive)) {
       Sfx.locked();
-      this.message('LIFT VERGRENDELD - VERSLA KRAAL!', 2);
+      this.message('LIFT VERGRENDELD - VERSLA VON STAHL!', 2);
       return;
     }
     this.levelComplete();
