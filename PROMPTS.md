@@ -92,3 +92,15 @@ Resultaat:
 - Bug: lijken bleven wit oplichten na het dodelijke schot.
 - Balans: deck 1 was zwaarder dan deck 2 en Kraal te taai. Meer startmunitie (24), sterker pistool,
   soldaten iets zwakker, Kraal 750 health, extra munitie in zijn zaal.
+
+7. "Kan je zorgen dat je de game verder afmaakt dan hij nu is?"
+
+Resultaat:
+- Twee nieuwe decks: 4 Verblijven (hutten, kantine, kluisjes) en 5 Commandobrug (ramen, consoles).
+- Kraal staat nu op de brug (deck 5); op de reactor staan twee heavies.
+- Nieuwe vijand: zwevende bewakingsdrone.
+- Nieuwe muurtexture: kluisjes.
+- Eindfilmpje: de capsule vliegt weg, het station ontploft, daarna je totaalscores.
+- Muziek en licht voor de nieuwe decks.
+- Getest met de bot op alle decks en moeilijkheden; de deur naar de brug was te zwaar
+  bewaakt (twee drones weg, medkit erbij).

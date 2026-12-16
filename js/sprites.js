@@ -148,6 +148,42 @@ const HEAVY_DEAD = [
   'RRRaaaAAAaabbkRR',
 ];
 
+// Bewakingsdrone: zweeft, met twee rotors en één rood oog
+//   K rotorblad   k omlijning   a/A romp   v/V oog   w oog fel (schiet)   y lampje   g/G antenne
+const DRONE_PAL = { ...SOLDIER_PAL, K: [150, 160, 180] };
+const DRONE_FLY = [
+  '................',
+  '..kk........kk..',
+  '.KKKK......KKKK.',
+  '..kk..kkkk..kk..',
+  '...k.kAAAAk.k...',
+  '....kAaaaaAk....',
+  '...kAaVvvVaAk...',
+  '...kAavVVvaAk...',
+  '...kAaVvvVaAk...',
+  '....kAaaaaAk....',
+  '.....kAyyAk.....',
+  '......kGGk......',
+  '.......gg.......',
+  ...blank(3),
+];
+const DRONE_SPIN = { // rotors in een andere stand: zo lijken ze te draaien
+  1: '.k..k......k..k.',
+  2: '..KK........KK..',
+};
+const DRONE_AIM = {
+  6: '...kAawwwwaAk...',
+  7: '...kAawwwwaAk...',
+  8: '...kAawwwwaAk...',
+};
+const DRONE_DEAD = [
+  ...blank(12),
+  '....kkAAAAkk....',
+  '..KkAaVvvVaAkK..',
+  '.ykAaaaaaaaaAky.',
+  '..kkkkkkkkkkkk..',
+];
+
 // Maakt alle frames voor één soort soldaat
 function soldierArt(name, walk, legs, aim, dead, pal) {
   return {
@@ -170,6 +206,7 @@ const SPRITES = {
   officer: soldierArt('officer', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, OFFICER_PAL),
   soldier: soldierArt('soldier', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, SOLDIER_PAL),
   heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL),
+  drone: soldierArt('drone', DRONE_FLY, DRONE_SPIN, DRONE_AIM, DRONE_DEAD, DRONE_PAL),
   // de baas gebruikt de vorm van de heavy, maar met eigen kleuren en schouderstukken
   boss: soldierArt('boss', changeRows(HEAVY_WALK, {
     4: '.yaahhhhhhhhaay.',
@@ -342,7 +379,7 @@ const SPRITES = {
 };
 
 // Sterfanimatie per vijand: twee tussenframes tussen "pijn" en "dood op de grond"
-for (const type of ['officer', 'soldier', 'heavy', 'boss']) {
+for (const type of ['officer', 'soldier', 'heavy', 'boss', 'drone']) {
   const art = SPRITES[type];
   art.dying = [collapse(art.attack, 0.35, 40), collapse(art.walk[0], 0.75, 41)];
 }

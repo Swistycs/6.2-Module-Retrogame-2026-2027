@@ -10,7 +10,7 @@ const isDoorTile = (t) => t === DOOR || t === RED_DOOR || t === SECRET;
 // Tekens in de level-tekst. Zie levels.js voor de uitleg.
 const TILE_CODES = {
   '#': 1, H: 2, C: 3, B: 4, E: EXIT, V: 6, I: 7, W: 8,
-  D: DOOR, R: RED_DOOR, S: SECRET, L: 12,
+  D: DOOR, R: RED_DOOR, S: SECRET, L: 12, K: 13,
 };
 
 // Decoratie: staat in de wereld maar doet verder niets.
@@ -22,7 +22,7 @@ const DECOR_CODES = {
   x: { sprite: 'crate', solid: true, scale: 0.75 },
 };
 const SPAWN_CODES = {
-  c: 'officer', g: 'soldier', b: 'heavy', X: 'boss',
+  c: 'officer', g: 'soldier', b: 'heavy', d: 'drone', X: 'boss',
   a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life', m: 'rotor',
 };
 

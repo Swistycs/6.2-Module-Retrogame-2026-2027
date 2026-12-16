@@ -82,6 +82,7 @@ const Sfx = {
   // --- vijanden ---
   alert(type) {
     if (type === 'boss') { this.melody([110, 98, 82], 220, 0.3, 'sawtooth', 0.1); this.noise(0.9, 0.12, 250); return; }
+    if (type === 'drone') { this.melody([1400, 1800, 1400], 60, 0.05, 'square', 0.03); return; }
     if (type === 'heavy') { this.tone(80, 0.6, 'sawtooth', 0.12, -40); this.noise(0.6, 0.12, 300); }
     else if (type === 'officer') this.melody([600, 900], 80, 0.08, 'square', 0.05);
     else { this.tone(180, 0.3, 'sawtooth', 0.07, -80); this.noise(0.2, 0.05, 1500); }
@@ -96,6 +97,8 @@ const Sfx = {
     [0, null, 0, null, 12, null, 0, null, 3, null, 0, null, 7, null, 5, null],   // hangar: rustig
     [0, null, null, 3, null, null, 7, null, null, 6, null, null, 3, null, null, null], // lab: unheimisch
     [0, 0, 12, 0, 0, 10, 0, 0, 7, 0, 0, 8, 0, 7, 5, 3],                            // reactor: opgejaagd
+    [0, null, 7, null, 3, null, 7, null, 0, null, 8, null, 7, null, 3, null],     // verblijven: dreigend
+    [0, 0, 0, 12, 0, 0, 10, 0, 0, 0, 0, 12, 0, 15, 12, 10],                       // brug: eindstrijd
   ],
   musicTimer: null,
 

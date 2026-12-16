@@ -4,11 +4,11 @@
 //   #  metalen muur       H  waarschuwingsstrepen    C  computer    B  bloed
 //   V  ventilatierooster  I  leidingen               W  raam (uitzicht op de ruimte)
 //   D  schuifdeur         R  rode deur (sleutelkaart nodig)
-//   L  poster van HELIX (gewoon een muur)
+//   L  poster van HELIX    K  kluisjes   (allebei gewoon een muur)
 //   S  geheim paneel: lijkt een muur, schuift open met "gebruiken"
 //   E  uitgang (lift): loop ertegenaan en druk op "gebruiken"
 //
-//   c  officier   g  soldaat    b  heavy    X  eindbaas (commandant)
+//   c  officier   g  soldaat    b  heavy    d  drone    X  eindbaas (commandant)
 //   a  munitie    h  medkit    k  rode sleutelkaart    $  datachip
 //   r  plasmageweer           m  rotorkanon    l  extra leven
 //   o  plafondlamp   u  vat    p  plant    x  krat   (vat, plant en krat blokkeren de tegel)
@@ -88,9 +88,9 @@ const LEVELS = [
     name: 'DECK 3 - REACTOR',
     briefing: [
       'DE REACTOR STAAT OP SCHERP.',
-      'ACHTER DE LAATSTE LIFT LIGT DE ONTSNAPPINGSCAPSULE.',
-      'COMMANDANT KRAAL BEWAAKT DE CAPSULE ZELF.',
-      'DIT IS JE LAATSTE KANS. GA!',
+      'DE LIFT NAAR DE VERBLIJVEN LIGT ACHTER DE KOELING.',
+      'TWEE HEAVIES BEWAKEN DE WEG.',
+      'BLIJF IN BEWEGING EN ZOEK DEKKING.',
     ],
     par: 200,
     light: { r: 1.2, g: 0.8, b: 0.75, alarm: true },    // rood alarmlicht dat pulseert
@@ -112,12 +112,89 @@ const LEVELS = [
       '#...g....h..IIIIVVVVIIIIIIII',
       '#...........#x...o..a...o..#',
       '#..c..o..$..R.....b........#',
-      '#...........#.....$....X...E',
+      '#...........#.....$....b...E',
       '#x..........#.......a.....u#',
       '#####S##########L###S#######',
       '#.$..l..$..######..$h$..####',
       '#....a.....######.a...a.####',
       '############################',
+    ],
+  },
+  {
+    name: 'DECK 4 - VERBLIJVEN',
+    briefing: [
+      'HIER SLIEP DE BEMANNING. NU IS HET STIL.',
+      'DE HUURLINGEN HEBBEN BEWAKINGSDRONES LOSGELATEN.',
+      'ZOEK DE SLEUTELKAART IN DE HUTTEN',
+      'EN VECHT JE DOOR DE KANTINE NAAR DE LIFT.',
+    ],
+    par: 220,
+    light: { r: 1.08, g: 0.95, b: 0.8, flicker: true },
+    map: [
+      '########KK#KK#KK#KK#KK#KK#####',
+      '#......#x...x#....p#x....#..x#',
+      '#.P....#..g..#...$.#..g..#.k.#',
+      '#......L..o..L..d..#.....#...#',
+      '#....a.#.h...#.....#..o.a#.c.#',
+      '#......#.....#u....#.....#..$#',
+      '###D######D#####D#####D####D##',
+      '#.....o........g....o........#',
+      '#............o..........c.o..#',
+      '####D#####D#####D#####D####D##',
+      '#......#.....#x...h#.....#...#',
+      '#.a....#...d.#.....#..c..#...#',
+      '#....g.#.....#..g..#.....#.a.#',
+      '#x.....#u...r#.....#u...$#..p#',
+      '##K#D#######K########K########',
+      '#p...............p#.a......h.#',
+      '#.h......x...g....#....b.....#',
+      'L.....o.g.........R..........#',
+      '#.........b.o.....#.....o....E',
+      '#..c.....x....d.a.#..d....c..#',
+      '#u.....$..........#x........u#',
+      '#####S###L##############S#####',
+      '##.$...$.############.a...$.##',
+      '##...l...############...m...##',
+      '##############################',
+    ],
+  },
+  {
+    name: 'DECK 5 - COMMANDOBRUG',
+    briefing: [
+      'DE BRUG. ACHTER DE RAMEN WACHT DE CAPSULE.',
+      'COMMANDANT KRAAL BEWAAKT HAAR ZELF.',
+      'DE LIFT NAAR DE CAPSULE OPENT PAS ALS HIJ VALT.',
+      'DIT IS JE LAATSTE KANS. GA!',
+    ],
+    par: 260,
+    light: { r: 0.95, g: 0.9, b: 1.2, alarm: true },
+    map: [
+      '##WWWWWWWWWWWWWEWWWWWWWWWWWW##',
+      '#p..........................p#',
+      '#.a..........................#',
+      '#.....CC.......X......CC.....#',
+      '#...c.....o.........o.....c..#',
+      '#.....CC..............CC.....#',
+      '#..............o............a#',
+      '#u.........h.......h........u#',
+      '###L####L######R######L####L##',
+      '#p.......u#p.......p#.......$#',
+      '#.......$.#..b....h.#..g.....#',
+      '#....g....D....o....D....o...#',
+      '#...o.....#....d....#...d.k..#',
+      '#.h.....d.#.$....c..#.a....c.#',
+      '#.........#.........#x......u#',
+      '#####D######K##D##K######D####',
+      '#.........#x.......x#p.......#',
+      '#..P......#.a.....a.#.....h..#',
+      '#......a..#...g.....#...g....#',
+      '#....o....#....o....#....o...#',
+      '#.........#..h..rc..#.$....d.#',
+      '#x.......u#.........#.......p#',
+      '#####S###################S####',
+      '##.$...a.############.$...a.##',
+      '##...h...############...l...##',
+      '##############################',
     ],
   },
 ];

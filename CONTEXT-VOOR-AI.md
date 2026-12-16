@@ -19,7 +19,7 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 
 **DEAD STATION** is een first-person shooter met raycasting, in de stijl van vroege jaren-90-shooters.
 
-- **Verhaal:** op ruimtestation HELIX-4 is iets misgegaan in het lab. Het bedrijf stuurt gewapende huurlingen om alle getuigen op te ruimen. Jij bent de laatste getuige en moet via drie decks ontsnappen naar de capsule.
+- **Verhaal:** op ruimtestation HELIX-4 is iets misgegaan in het lab. Het bedrijf stuurt gewapende huurlingen om alle getuigen op te ruimen. Jij bent de laatste getuige en moet via vijf decks ontsnappen naar de capsule op de commandobrug.
 - **Spelverloop:** in elk deck vind je de rode sleutelkaart, open je de rode deur en neem je de lift (uitgang).
 - **Belangrijke afspraak:** alles is eigen werk. We kopiëren **niets** uit Wolfenstein 3D of andere games: geen namen, nazi-thema, levels, plaatjes, menuteksten of code (ook niet uit bestaande repo's zoals Emupedia). Het genre en de algemene mechanics (raycasting, sleutelkaarten, geheime muren, score-overzicht) zijn prima, maar de invulling is altijd eigen.
 
@@ -56,7 +56,7 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 | `js/sprites.js` | Sprites van vijanden, spullen en decoratie, plus Scale2x en diepte |
 | `js/weaponart.js` | Wapens in je hand, mondingsvuur, wapen-icoontjes voor de HUD |
 | `js/level.js` | De `Level`-class: tegels, deuren, geheime panelen, decoratie, line of sight, pathfinding, botsingen |
-| `js/levels.js` | De 3 decks als tekst-kaarten. De legenda staat bovenaan het bestand |
+| `js/levels.js` | De 5 decks als tekst-kaarten. De legenda staat bovenaan het bestand |
 | `js/raycaster.js` | Het 3D-beeld tekenen: muren, vloer, plafond, sprites |
 | `js/enemies.js` | Vijandtypes, de vijand-AI en de plasmakogels |
 | `js/items.js` | Spullen oppakken |
@@ -70,19 +70,21 @@ zodat je meteen verder kunt helpen. Stand van zaken: **woensdag 16 december 2026
 
 ## Wat er nu in zit
 
-- **3 decks:** Hangar, Laboratorium en Reactor. Elk deck heeft een sleutelkaart, een rode deur, een geheim paneel met een bonuskamer en een par-tijd.
+- **5 decks:** Hangar, Laboratorium, Reactor, Verblijven en Commandobrug. Elk deck heeft een sleutelkaart, een rode deur, 2 geheime panelen met een bonuskamer, een par-tijd, eigen licht en een eigen baslijntje.
 - **Vijanden:**
   - officier: snel en zwak;
   - soldaat: de standaardvijand;
   - heavy: veel health, drie schoten tegelijk en een klap van dichtbij;
-  - eindbaas **Commandant Kraal** op deck 3: schiet een waaier van 5 schoten en heeft een levensbalk.
+  - drone: zweeft, snel en zwak (vanaf deck 4);
+  - eindbaas **Commandant Kraal** op deck 5: schiet een waaier van 5 schoten en heeft een levensbalk.
 - **Wapens:**
   - mes: stil, geen munitie;
   - pistool;
   - plasmageweer: automatisch;
   - rotorkanon: heel snel.
   - Als de munitie op is, schakel je automatisch over op het mes.
-- **Baas:** de lift op deck 3 zit op slot tot Kraal verslagen is; onder 50% health gaat hij naar fase 2.
+- **Einde:** eindfilmpje (capsule, ontploffend station) met totaalscores over alle decks.
+- **Baas:** de lift op deck 5 zit op slot tot Kraal verslagen is; onder 50% health gaat hij naar fase 2.
 - **Sfeer:** eigen licht per deck (blauw, haperend, rood alarm) en een baslijntje per deck. Twee geheimen per deck. De kaart toont alleen ontdekte gebieden.
 - **Spullen:** munitie (ook van gevallen vijanden), medkit, sleutelkaart, datachips (punten), extra leven.
 - **Decoratie:** hanglampen, vaten, planten en kratten. Vaten, planten en kratten blokkeren hun tegel. Op de muren hangen posters van het bedrijf HELIX.

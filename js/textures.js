@@ -211,6 +211,21 @@ TEXTURES[12] = makeTexture((x, y) => {
   return [150 + hash(x, y, 40) * 20, 18, 24];
 });
 
+// 13: rij kluisjes (bemanningsverblijven): smalle deurtjes met ventilatiesleuven en een handvat
+TEXTURES[13] = makeTexture((x, y) => {
+  const lx = x % 16;                            // elk kluisje is 16 pixels breed
+  const kast = Math.floor(x / 16);
+  const base = [[70, 88, 110], [64, 82, 104], [76, 92, 112], [60, 78, 100]][kast];
+  if (y < 3 || y > 60) return [30, 32, 38];      // plint en bovenrand
+  if (lx === 0) return [24, 26, 32];             // naad tussen de kluisjes
+  if (lx === 1) return shadeColor(base, 1.35);   // lichte rand links
+  if (lx === 15) return shadeColor(base, 0.6);   // schaduw rechts
+  if (y >= 8 && y <= 20 && lx >= 4 && lx <= 11 && y % 3 === 0) return [20, 22, 28]; // sleuven
+  if (y >= 30 && y <= 36 && lx >= 11 && lx <= 12) return [200, 200, 210];          // handvat
+  if (y >= 44 && y <= 47 && lx >= 5 && lx <= 10) return [210, 190, 120];           // naamplaatje
+  return shadeColor(base, 0.92 + hash(x, y, 50) * 0.16);
+});
+
 // 11: geheim paneel ziet er precies uit als een gewone metalen muur
 TEXTURES[11] = TEXTURES[1];
 

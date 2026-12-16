@@ -4,7 +4,7 @@ Een retro first-person shooter met raycasting, gemaakt voor de module Retrogame 
 Pure HTML, CSS en JavaScript, zonder engine of framework. Speelbaar op de Arcadekast.
 
 Er is iets misgegaan op het ruimtestation, en het bedrijf erachter stuurt huurlingen om alle getuigen op te ruimen.
-Jij bent de laatste getuige. Vecht je een weg door drie decks, vind de rode sleutelkaart en neem de lift naar beneden.
+Jij bent de laatste getuige. Vecht je een weg door vijf decks, vind op elk deck de rode sleutelkaart en bereik de ontsnappingscapsule op de commandobrug.
 
 ## Spelen
 
@@ -43,7 +43,10 @@ en ga naar http://localhost:8000
 - 3 soorten soldaten: **officier** (snel, schiet vaak), **soldaat** (standaard), **heavy** (zwaar gepantserd, schiet 3 tegelijk)
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
 - 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
-- Vijanden laten munitie vallen; eindbaas met levensbalk op deck 3
+- 5 decks: Hangar, Laboratorium, Reactor, Verblijven en Commandobrug
+- Vijanden: officier, soldaat, heavy, zwevende drone en eindbaas Commandant Kraal (deck 5, met levensbalk en tweede fase)
+- Vijanden laten munitie vallen
+- Eindfilmpje met de ontsnapping en je totaalscores
 - Decoratie in de levels (lampen, vaten, planten, kratten) en posters op de muren
 - Eigen licht per deck (rood alarmlicht in de reactor), 2 geheimen per deck
 - Kaart toont alleen waar je al geweest bent

@@ -24,6 +24,11 @@ const ENEMY_TYPES = {
     attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
   },
+  drone: { // zwevende bewakingsdrone: snel en zwak, laat geen munitie vallen
+    hp: 22, speed: 2.4, scale: 0.6, score: 150, float: true,
+    attack: 'shoot', range: 6, damage: [4, 8], cooldown: 1.0, windup: 0.2,
+    keepDistance: 2.5, shots: 1, drop: null,
+  },
   boss: { // eindbaas van deck 3: commandant Kraal. Schiet een brede waaier en voelt bijna geen pijn
     hp: 750, speed: 1.0, scale: 1.3, score: 5000, name: 'COMMANDANT KRAAL',
     attack: 'shoot', range: 11, damage: [9, 15], cooldown: 1.3, windup: 0.45,
@@ -246,8 +251,10 @@ class Enemy {
     if (this.state === 'dead') tex = art.dead;
     else if (this.state === 'dying') tex = art.dying[Math.min(1, Math.floor(this.deathTimer / 0.22))];
     else if (this.state === 'attack') tex = art.attack;
-    else if (this.state === 'chase' || this.wander) tex = art.walk[Math.floor(this.anim * 5) % 2];
-    return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.hitFlash > 0 };
+    else if (this.state === 'chase' || this.wander || this.def.float) tex = art.walk[Math.floor(this.anim * 5) % 2];
+    // een drone zweeft zolang hij leeft; kapot ligt hij op de grond
+    const float = this.def.float && this.alive;
+    return { x: this.x, y: this.y, tex, scale: this.def.scale, float, tint: this.hitFlash > 0 };
   }
 }
 

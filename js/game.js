@@ -45,12 +45,18 @@ const Game = {
 
   newGame(startDeck = 0) {
     this.player = new Player();
+    // totalen over alle gehaalde decks, voor het eindscherm
+    this.totals = { kills: 0, totalKills: 0, secrets: 0, totalSecrets: 0, time: 0, decks: 0 };
     // Begin je via "missie kiezen" op een later deck, dan krijg je de spullen
     // die je normaal onderweg had gevonden
     if (startDeck >= 1) {
       this.player.owned.rifle = true;
       this.player.weapon = 'rifle';
-      this.player.ammo += startDeck * 20;
+      this.player.ammo = Math.min(MAX_AMMO, this.player.ammo + startDeck * 20);
+    }
+    if (startDeck >= 3) {
+      this.player.owned.rotor = true;
+      this.player.weapon = 'rotor';
     }
     this.loadLevel(startDeck);
   },
@@ -201,6 +207,10 @@ const Game = {
     if (s.chips === s.totalChips) this.bonus += 1000;
     if (s.secrets === s.totalSecrets) this.bonus += 1000;
     this.player.score += this.bonus;
+    const t = this.totals;
+    t.kills += s.kills; t.totalKills += s.totalKills;
+    t.secrets += s.secrets; t.totalSecrets += s.totalSecrets;
+    t.time += s.time; t.decks++;
     Progress.unlock(this.levelIndex + 1); // volgend deck is nu ook te kiezen in het menu
     Sfx.stopAmbient();
     Sfx.levelDone();
@@ -271,8 +281,11 @@ const Game = {
         break;
 
       case 'gameover':
-      case 'victory':
         if ((this.stateTime > 1.5 && confirm) || this.stateTime > 8) this.afterGame();
+        break;
+
+      case 'victory': // het einde duurt langer: eerst het filmpje, dan de totalen
+        if ((this.stateTime > 4 && confirm) || this.stateTime > 25) this.afterGame();
         break;
 
       case 'enterName':
