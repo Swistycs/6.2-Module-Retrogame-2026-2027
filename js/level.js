@@ -152,13 +152,32 @@ class Level {
     }
   }
 
-  // Kun je in een rechte lijn van a naar b kijken? We lopen in kleine stapjes langs de lijn.
+  // Kun je in een rechte lijn van a naar b kijken?
+  // We lopen tegel voor tegel langs de lijn, met hetzelfde DDA-idee als de raycaster.
+  // Zo slaan we nooit een tegel over, ook niet een klein hoekje van een muur.
   lineOfSight(ax, ay, bx, by) {
     const dx = bx - ax, dy = by - ay;
-    const steps = Math.ceil(Math.hypot(dx, dy) / 0.1);
-    for (let i = 1; i < steps; i++) {
-      if (this.isSolid(ax + (dx * i) / steps, ay + (dy * i) / steps)) return false;
+    let x = Math.floor(ax), y = Math.floor(ay);
+    const endX = Math.floor(bx), endY = Math.floor(by);
+    const stepX = dx < 0 ? -1 : 1, stepY = dy < 0 ? -1 : 1;
+    // t loopt van 0 (bij a) tot 1 (bij b); deltaX = hoeveel t één hele tegel in x-richting kost
+    const deltaX = Math.abs(1 / dx), deltaY = Math.abs(1 / dy);
+    let sideX = (dx < 0 ? ax - x : x + 1 - ax) * deltaX;
+    let sideY = (dy < 0 ? ay - y : y + 1 - ay) * deltaY;
+    while (x !== endX || y !== endY) {
+      if (sideX < sideY) { x += stepX; sideX += deltaX; }
+      else { y += stepY; sideY += deltaY; }
+      if (Math.min(sideX - deltaX, sideY - deltaY) > 1) break; // voorbij punt b
+      if (this.blocksSight(x, y)) return false;
     }
+    return true;
+  }
+
+  // Muren en (bijna) dichte deuren houden het zicht tegen
+  blocksSight(x, y) {
+    const t = this.tile(x, y);
+    if (t === 0) return false;
+    if (isDoorTile(t)) return this.door(x, y).open < 0.9;
     return true;
   }
 

@@ -15,8 +15,8 @@ const ENEMY_TYPES = {
     keepDistance: 2, shots: 1,
   },
   soldier: { // de standaard vijand
-    hp: 45, speed: 1.3, scale: 0.85, score: 200,
-    attack: 'shoot', range: 8, damage: [8, 14], cooldown: 1.5, windup: 0.45,
+    hp: 40, speed: 1.3, scale: 0.85, score: 200,
+    attack: 'shoot', range: 8, damage: [6, 12], cooldown: 1.5, windup: 0.45,
     keepDistance: 3.5, shots: 1,
   },
   heavy: { // zwaar pantser, drie schoten tegelijk, slaat met zijn wapen als je te dichtbij komt
@@ -25,7 +25,7 @@ const ENEMY_TYPES = {
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
   },
   boss: { // eindbaas van deck 3: commandant Kraal. Schiet een brede waaier en voelt bijna geen pijn
-    hp: 1100, speed: 1.0, scale: 1.3, score: 5000, name: 'COMMANDANT KRAAL',
+    hp: 750, speed: 1.0, scale: 1.3, score: 5000, name: 'COMMANDANT KRAAL',
     attack: 'shoot', range: 11, damage: [9, 15], cooldown: 1.3, windup: 0.45,
     keepDistance: 0, shots: 5, meleeRange: 1.5, meleeDamage: [25, 35], pain: 0, drop: null,
   },
@@ -43,7 +43,7 @@ class Enemy {
     this.attackTimer = 0;
     this.cooldown = rand(0.3, 1.2);
     this.painTimer = -1;  // < 0: niet van slag
-    this.hitFlash = 0;    // sprite licht even rood op bij elke treffer
+    this.hitFlash = 0;    // sprite licht even wit op bij elke treffer
     this.anim = rand(0, 1);
     this.next = null;     // volgende tegel op het pad naar de speler
     this.pathTimer = 0;
@@ -112,6 +112,7 @@ class Enemy {
   }
 
   update(dt, game) {
+    this.hitFlash -= dt; // ook na de dood aftellen, anders blijft het lijk wit
     if (this.state === 'dying') {
       this.deathTimer += dt;
       if (this.deathTimer >= 0.45) this.state = 'dead';
@@ -121,7 +122,6 @@ class Enemy {
     const p = game.player, level = game.level, def = this.def;
     this.anim += dt;
     this.painTimer -= dt;
-    this.hitFlash -= dt;
     this.cooldown -= dt;
     this.stuck -= dt;
 

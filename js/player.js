@@ -3,7 +3,7 @@
 // melee = steekwapen: geen munitie, alleen van dichtbij (range), en stil (maakt niemand wakker)
 const WEAPONS = {
   knife: { name: 'MES', rate: 0.38, damage: [18, 32], auto: false, melee: true, range: 1.4 },
-  pistol: { name: 'PISTOOL', rate: 0.32, damage: [14, 24], auto: false }, // één schot per druk
+  pistol: { name: 'PISTOOL', rate: 0.32, damage: [16, 26], auto: false }, // één schot per druk
   rifle: { name: 'GEWEER', rate: 0.11, damage: [10, 16], auto: true },    // knop ingedrukt houden
   rotor: { name: 'ROTOR', rate: 0.065, damage: [11, 17], auto: true },    // draaiende lopen, heel snel
 };
@@ -59,6 +59,8 @@ class Player {
     this.flash = 0;      // mondingsvuur zichtbaar
     this.hurtTimer = 0;  // gezichtje trekt een pijnlijk gezicht
     this.stab = 0;       // steekbeweging van het mes
+    this.turnHold = 0;   // hoe lang je al dezelfde kant op draait
+    this.turnDir = 0;
   }
 
   rotate(angle) {
@@ -74,8 +76,13 @@ class Player {
     const level = game.level;
     const s = Input.state;
 
-    // draaien
-    this.rotate(s.ax * TURN_SPEED * dt);
+    // draaien: begint langzaam en trekt dan op naar de topsnelheid.
+    // Zo kun je met een korte tik precies richten en met vasthouden snel omdraaien.
+    if (s.ax === 0 || Math.sign(s.ax) !== this.turnDir) this.turnHold = 0;
+    this.turnDir = Math.sign(s.ax);
+    this.turnHold += dt;
+    const ramp = Math.min(1, 0.3 + this.turnHold * 2); // 30% -> 100% in ongeveer 0,35 seconde
+    this.rotate(s.ax * TURN_SPEED * ramp * dt);
 
     // vooruit/achteruit (joystick omhoog = vooruit) en zijwaarts
     const forward = -s.ay;

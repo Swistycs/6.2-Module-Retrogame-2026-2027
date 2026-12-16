@@ -81,3 +81,14 @@ Resultaat:
 - Baslijntje per deck (Web Audio, in audio.js).
 - Tekenen van de schermen (score-overzicht, briefing, einde, naam) verhuisd naar `js/screens.js`,
   zodat game.js korter en makkelijker uit te leggen is.
+
+6. "Het draaien met de knoppen gaat nog te snel, en zou je zelf de game willen testen en kijken of je nog bugs tegenkomt?"
+
+Resultaat:
+- Draaien begint langzaam en trekt op (korte tik = precies richten), topsnelheid lager.
+- Getest met een bot die elk deck uitspeelt via de echte besturing, op alle moeilijkheden.
+- Bug: vijanden "zagen" je soms door een muurhoek heen en bleven dan eindeloos op de muur schieten.
+  De zichtlijn controleert nu tegel voor tegel (DDA), net als de raycaster.
+- Bug: lijken bleven wit oplichten na het dodelijke schot.
+- Balans: deck 1 was zwaarder dan deck 2 en Kraal te taai. Meer startmunitie (24), sterker pistool,
+  soldaten iets zwakker, Kraal 750 health, extra munitie in zijn zaal.

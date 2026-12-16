@@ -10,7 +10,7 @@ const SPR_OUT = 32;         // ...en daarna verdubbeld naar 32x32 (zie scale2x i
 const FOV_PLANE = 0.66;     // breedte van het camera-vlak (0.66 = ongeveer 66 graden kijkhoek)
 
 const MOVE_SPEED = 2.6;     // tegels per seconde
-const TURN_SPEED = 2.4;     // radialen per seconde
+const TURN_SPEED = 1.9;     // radialen per seconde (topsnelheid; zie het optrekken in player.js)
 const PLAYER_RADIUS = 0.22; // hoe "dik" de speler is voor botsingen
 const ENEMY_RADIUS = 0.25;
 const PICKUP_RANGE = 0.6;   // hoe dichtbij je moet zijn om iets op te pakken
@@ -31,7 +31,7 @@ const DIFFICULTIES = [
 const MAKER = 'SEM'; // naam in de credits
 
 const START_LIVES = 3;
-const START_AMMO = 16;
+const START_AMMO = 24;
 const MAX_AMMO = 99;
 
 const COLORS = {
