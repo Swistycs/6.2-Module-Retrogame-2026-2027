@@ -24,6 +24,11 @@ const ENEMY_TYPES = {
     attack: 'shoot', range: 9, damage: [10, 16], cooldown: 1.8, windup: 0.5,
     keepDistance: 0, shots: 3, meleeRange: 1.2, meleeDamage: [20, 30],
   },
+  boss: { // eindbaas van deck 3: commandant Kraal. Schiet een brede waaier en voelt bijna geen pijn
+    hp: 1100, speed: 1.0, scale: 1.3, score: 5000, name: 'COMMANDANT KRAAL',
+    attack: 'shoot', range: 11, damage: [9, 15], cooldown: 1.3, windup: 0.45,
+    keepDistance: 0, shots: 5, meleeRange: 1.5, meleeDamage: [25, 35], pain: 0, drop: null,
+  },
 };
 
 class Enemy {
@@ -36,7 +41,8 @@ class Enemy {
     this.state = 'idle';
     this.attackTimer = 0;
     this.cooldown = rand(0.3, 1.2);
-    this.painTimer = 0;
+    this.painTimer = -1;  // < 0: niet van slag
+    this.hitFlash = 0;    // sprite licht even rood op bij elke treffer
     this.anim = rand(0, 1);
     this.next = null;     // volgende tegel op het pad naar de speler
     this.pathTimer = 0;
@@ -56,6 +62,7 @@ class Enemy {
   hurt(damage, game) {
     if (!this.alive) return;
     this.hp -= damage;
+    this.hitFlash = 0.08;
     if (this.hp <= 0) {
       this.state = 'dying';
       this.deathTimer = 0;
@@ -63,9 +70,13 @@ class Enemy {
       game.onEnemyKilled(this);
       return;
     }
-    this.painTimer = 0.18;
-    // een treffer onderbreekt het richten, behalve bij de heavy
-    if (this.state === 'attack' && this.type !== 'heavy') this.state = 'chase';
+    // Pijn: even van slag. Hooguit eens per halve seconde, anders kun je een vijand
+    // met een snel wapen eindeloos stil laten staan.
+    if (this.painTimer < -0.5) {
+      this.painTimer = this.def.pain ?? 0.18;
+      // een treffer onderbreekt het richten, behalve bij de heavy en de baas
+      if (this.state === 'attack' && this.type !== 'heavy' && this.type !== 'boss') this.state = 'chase';
+    }
     this.alert();
     Sfx.enemyPain();
   }
@@ -80,6 +91,7 @@ class Enemy {
     const p = game.player, level = game.level, def = this.def;
     this.anim += dt;
     this.painTimer -= dt;
+    this.hitFlash -= dt;
     this.cooldown -= dt;
     this.stuck -= dt;
 
@@ -172,7 +184,7 @@ class Enemy {
     else if (this.state === 'dying') tex = art.dying[Math.min(1, Math.floor(this.deathTimer / 0.22))];
     else if (this.state === 'attack') tex = art.attack;
     else if (this.state === 'chase') tex = art.walk[Math.floor(this.anim * 5) % 2];
-    return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.painTimer > 0 };
+    return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.hitFlash > 0 };
   }
 }
 

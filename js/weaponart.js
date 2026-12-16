@@ -97,6 +97,59 @@ const WEAPON_ART = {
     'kUuuuuuuuuuuuuuuuuuuuuuuuuuuuuUk',
     'kUUuuuuuuuuuuuuuuuuuuuuuuuuuuUUk',
   ], GUN_PAL),
+
+  // Mes: kling recht omhoog, hand eromheen (geen munitie nodig)
+  knife: makeArt('knife', [
+    '...............kk',
+    '..............khk',
+    '..............khlk',
+    '..............khlk',
+    '..............khlk',
+    '..............khlk',
+    '..............khlk',
+    '..............khlmk',
+    '..............khlmk',
+    '..............khlmk',
+    '.............kkkkkkk',
+    '.............kdmmmdk',
+    '.............kkkkkkk',
+    '..............kdddk',
+    '............ksskddksk',
+    '...........ksssskdksssk',
+    '..........kssSsssdsssSsk',
+    '.........kssssSssssssSssk',
+    '........kuusssssssssssssuuk',
+    '.......kuuuusssssssssssuuuuk',
+    '......kUuuuuuusssssssuuuuuuUk',
+    '.....kUUuuuuuuuuuuuuuuuuuuuUUk',
+  ], GUN_PAL),
+
+  // Rotorkanon: drie lopen die draaien, oranje waarschuwingsstreep
+  rotor: makeArt('rotor', [
+    '...........kkk.kkk.kkk',
+    '...........kmk.kmk.kmk',
+    '...........klk.klk.klk',
+    '...........klk.klk.klk',
+    '...........klk.klk.klk',
+    '..........kkkkkkkkkkkkk',
+    '..........kdhdddhdddhdk',
+    '..........kkkkkkkkkkkkk',
+    '...........kmk.kmk.kmk',
+    '...........klk.klk.klk',
+    '...........klk.klk.klk',
+    '.........kkkkkkkkkkkkkkk',
+    '.........kddmmmmmmmmmddk',
+    '.........kdmllhhhhllmmdk',
+    '........kddoOoOoOoOoOddk',
+    '......kssskmlllhhlllmksssk',
+    '.....ksssssdmmmmmmmmdsssssk',
+    '....kssSsssddddddddddddsssSssk',
+    '...kssssSssdddddddddddssSssssk',
+    '..kuussssssdddddddddddssssssuuk',
+    '.kuuuuussssddddddddddsssssuuuuuk',
+    'kUuuuuuuuuuuuuuuuuuuuuuuuuuuuuUk',
+    'kUUuuuuuuuuuuuuuuuuuuuuuuuuuuUUk',
+  ], { ...GUN_PAL, o: [240, 120, 20], O: [30, 30, 30] }),
 };
 
 // Mondingsvuur (16 breed), getekend boven de loop als je schiet
@@ -125,3 +178,4 @@ const FLASH_ART = {
     '...gg..gg..gg',
   ], { g: [57, 255, 136], W: [190, 255, 210], w: [255, 255, 255] }),
 };
+FLASH_ART.rotor = FLASH_ART.pistol; // zelfde gele flits, maar heel snel achter elkaar

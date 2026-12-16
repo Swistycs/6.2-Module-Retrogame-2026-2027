@@ -1,7 +1,7 @@
 // Spullen die op de grond liggen. Loop eroverheen om ze op te pakken.
 class Item {
   constructor(kind, x, y) {
-    this.kind = kind; // 'ammo', 'medkit', 'key', 'chip', 'rifle' of 'life'
+    this.kind = kind; // 'ammo', 'clip', 'medkit', 'key', 'chip', 'rifle', 'rotor' of 'life'
     this.x = x;
     this.y = y;
     this.taken = false;
@@ -12,11 +12,14 @@ class Item {
     const p = game.player;
     switch (this.kind) {
       case 'ammo':
+      case 'clip': { // clip = klein beetje munitie dat een vijand laat vallen
         if (p.ammo >= MAX_AMMO) return;
-        const extra = Math.round(8 * game.difficulty.ammo);
+        const extra = Math.max(1, Math.round((this.kind === 'clip' ? 4 : 8) * game.difficulty.ammo));
         p.ammo = Math.min(MAX_AMMO, p.ammo + extra);
+        if (p.weapon === 'knife') p.weapon = p.bestWeapon(); // weer munitie: geweer terug
         game.message('MUNITIE +' + extra);
         break;
+      }
       case 'medkit':
         if (p.health >= 100) return;
         p.health = Math.min(100, p.health + 25);
@@ -32,10 +35,16 @@ class Item {
         game.message('DATACHIP +250');
         break;
       case 'rifle':
-        p.hasRifle = true;
-        p.weapon = 'rifle';
+        p.owned.rifle = true;
         p.ammo = Math.min(MAX_AMMO, p.ammo + 20);
+        if (!p.owned.rotor) p.weapon = 'rifle';
         game.message('PLASMAGEWEER!');
+        break;
+      case 'rotor':
+        p.owned.rotor = true;
+        p.weapon = 'rotor';
+        p.ammo = Math.min(MAX_AMMO, p.ammo + 30);
+        game.message('ROTORKANON!', 3);
         break;
       case 'life':
         p.lives++;
@@ -50,6 +59,7 @@ class Item {
   }
 
   sprite() {
+    if (this.kind === 'clip') return { x: this.x, y: this.y, tex: SPRITES.ammo, scale: 0.38 };
     return { x: this.x, y: this.y, tex: SPRITES[this.kind], scale: 0.5 };
   }
 }

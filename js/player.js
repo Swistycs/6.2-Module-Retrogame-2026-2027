@@ -1,9 +1,14 @@
 // De speler: positie, kijkrichting, lopen, draaien, schieten en deuren openen.
 
+// melee = steekwapen: geen munitie, alleen van dichtbij (range), en stil (maakt niemand wakker)
 const WEAPONS = {
-  pistol: { rate: 0.32, damage: [14, 24], auto: false }, // één schot per druk
-  rifle: { rate: 0.11, damage: [10, 16], auto: true },   // knop ingedrukt houden
+  knife: { name: 'MES', rate: 0.38, damage: [18, 32], auto: false, melee: true, range: 1.4 },
+  pistol: { name: 'PISTOOL', rate: 0.32, damage: [14, 24], auto: false }, // één schot per druk
+  rifle: { name: 'GEWEER', rate: 0.11, damage: [10, 16], auto: true },    // knop ingedrukt houden
+  rotor: { name: 'ROTOR', rate: 0.065, damage: [11, 17], auto: true },    // draaiende lopen, heel snel
 };
+// volgorde bij wisselen, van zwak naar sterk
+const WEAPON_ORDER = ['knife', 'pistol', 'rifle', 'rotor'];
 
 class Player {
   constructor() {
@@ -17,8 +22,26 @@ class Player {
   resetLoadout() {
     this.health = 100;
     this.ammo = Math.round(START_AMMO * Game.difficulty.ammo);
-    this.hasRifle = false;
+    this.owned = { knife: true, pistol: true, rifle: false, rotor: false };
     this.weapon = 'pistol';
+  }
+
+  // Het sterkste wapen dat je hebt en waar je munitie voor hebt (anders het mes)
+  bestWeapon() {
+    if (this.ammo <= 0) return 'knife';
+    for (let i = WEAPON_ORDER.length - 1; i > 0; i--) if (this.owned[WEAPON_ORDER[i]]) return WEAPON_ORDER[i];
+    return 'pistol';
+  }
+
+  // Volgende wapen dat je hebt (zonder munitie sla je de geweren over)
+  nextWeapon() {
+    let i = WEAPON_ORDER.indexOf(this.weapon);
+    for (let n = 0; n < WEAPON_ORDER.length; n++) {
+      i = (i + 1) % WEAPON_ORDER.length;
+      const w = WEAPON_ORDER[i];
+      if (this.owned[w] && (w === 'knife' || this.ammo > 0)) return w;
+    }
+    return this.weapon;
   }
 
   // Zet de speler aan het begin van een level
@@ -35,6 +58,7 @@ class Player {
     this.fireTimer = 0;  // tijd tot je weer kunt schieten
     this.flash = 0;      // mondingsvuur zichtbaar
     this.hurtTimer = 0;  // gezichtje trekt een pijnlijk gezicht
+    this.stab = 0;       // steekbeweging van het mes
   }
 
   rotate(angle) {
@@ -68,28 +92,44 @@ class Player {
     this.fireTimer -= dt;
     this.flash -= dt;
     this.hurtTimer -= dt;
+    this.stab -= dt;
 
     // wapen wisselen
-    if (Input.pressed('weapon') && this.hasRifle) {
-      this.weapon = this.weapon === 'rifle' ? 'pistol' : 'rifle';
-      Sfx.empty();
+    if (Input.pressed('weapon')) {
+      const next = this.nextWeapon();
+      if (next !== this.weapon) {
+        this.weapon = next;
+        this.fireTimer = 0.2; // even tijd om het wapen te pakken
+        Sfx.empty();
+        game.message(WEAPONS[next].name, 1);
+      }
     }
 
-    // schieten
+    // aanvallen
     const weapon = WEAPONS[this.weapon];
     const trigger = weapon.auto ? Input.down('fire') : Input.pressed('fire');
     if (trigger && this.fireTimer <= 0) {
-      if (this.ammo > 0) {
+      const damage = randInt(weapon.damage[0], weapon.damage[1]);
+      if (weapon.melee) {
+        this.fireTimer = weapon.rate;
+        this.stab = 0.2;
+        Sfx.swing();
+        game.playerShoot(damage, weapon.range);
+      } else if (this.ammo > 0) {
         this.ammo--;
         this.fireTimer = weapon.rate;
         this.flash = 0.06;
-        if (this.weapon === 'rifle') Sfx.rifle();
+        if (this.weapon === 'rotor') Sfx.rotor();
+        else if (this.weapon === 'rifle') Sfx.rifle();
         else Sfx.shoot();
-        game.shake = 2;
-        game.playerShoot(randInt(weapon.damage[0], weapon.damage[1]));
-      } else if (Input.pressed('fire')) {
-        Sfx.empty();
-        game.message('GEEN MUNITIE', 1);
+        game.shake = this.weapon === 'rotor' ? 1 : 2;
+        game.playerShoot(damage);
+        if (this.ammo === 0) {
+          // munitie op: automatisch naar het mes
+          this.weapon = 'knife';
+          this.fireTimer = 0.3;
+          game.message('MUNITIE OP - MES', 1.5);
+        }
       }
     }
 

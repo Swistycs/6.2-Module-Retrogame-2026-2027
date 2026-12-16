@@ -66,6 +66,14 @@ const HEAVY_PAL = {
   h: [55, 62, 40], H: [105, 115, 75], a: [70, 80, 50], A: [120, 132, 85], y: [240, 120, 20],
 };
 
+// commandant (eindbaas): zwart pantser met chroom, rood vizier en gouden strepen
+const BOSS_PAL = {
+  ...SOLDIER_PAL,
+  h: [28, 28, 34], H: [150, 155, 170], v: [255, 30, 30], V: [120, 0, 0], w: [255, 255, 255],
+  a: [36, 36, 44], A: [120, 124, 140], y: [255, 200, 40], b: [20, 20, 24],
+  g: [60, 20, 20], G: [150, 40, 40], l: [255, 60, 30],
+};
+
 const SOLDIER_WALK = [
   '.....hhhhhh.....',
   '....hHHHHHHh....',
@@ -161,6 +169,11 @@ const SPRITES = {
   officer: soldierArt('officer', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, OFFICER_PAL),
   soldier: soldierArt('soldier', SOLDIER_WALK, SOLDIER_LEGS, SOLDIER_AIM, SOLDIER_DEAD, SOLDIER_PAL),
   heavy: soldierArt('heavy', HEAVY_WALK, HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, HEAVY_PAL),
+  // de baas gebruikt de vorm van de heavy, maar met eigen kleuren en schouderstukken
+  boss: soldierArt('boss', changeRows(HEAVY_WALK, {
+    4: '.yaahhhhhhhhaay.',
+    5: 'yAAAAaaaaaaAAAAy',
+  }), HEAVY_LEGS, HEAVY_AIM, HEAVY_DEAD, BOSS_PAL),
 
   // (de sterfanimaties worden hieronder toegevoegd)
 
@@ -235,6 +248,17 @@ const SPRITES = {
     '..........bb....',
   ], ITEM_PAL),
 
+  rotor: makeSprite('rotor', [
+    ...blank(9),
+    '..kkkkkkkk......',
+    '..KKKKKKKKkkkk..',
+    '..kkkkkkkkKyyKk.',
+    '..KKKKKKKKkkkkk.',
+    '..kkkkkkkk.bb.k.',
+    '...........bb...',
+    '................',
+  ], ITEM_PAL),
+
   life: makeSprite('life', [
     ...blank(8),
     '....CC...CC.....',
@@ -249,7 +273,7 @@ const SPRITES = {
 };
 
 // Sterfanimatie per vijand: twee tussenframes tussen "pijn" en "dood op de grond"
-for (const type of ['officer', 'soldier', 'heavy']) {
+for (const type of ['officer', 'soldier', 'heavy', 'boss']) {
   const art = SPRITES[type];
   art.dying = [collapse(art.attack, 0.35, 40), collapse(art.walk[0], 0.75, 41)];
 }

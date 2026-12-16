@@ -58,6 +58,9 @@ const Sfx = {
   // --- speler ---
   shoot() { this.noise(0.12, 0.12, 3000); this.tone(880, 0.12, 'square', 0.06, -700); },
   rifle() { this.noise(0.06, 0.08, 4000); this.tone(620, 0.07, 'sawtooth', 0.04, -420); },
+  rotor() { this.noise(0.05, 0.09, 5000); this.tone(300, 0.05, 'square', 0.04, -150); },
+  swing() { this.noise(0.12, 0.08, 6000); },
+  stab() { this.noise(0.07, 0.14, 1200); this.tone(110, 0.06, 'square', 0.05); },
   empty() { this.tone(120, 0.05, 'square', 0.05); },
   hurt() { this.noise(0.3, 0.15, 600); this.tone(160, 0.3, 'sawtooth', 0.1, -100); },
   die() { this.noise(1.2, 0.2, 500); this.tone(200, 1.2, 'sawtooth', 0.12, -170); },
@@ -78,6 +81,7 @@ const Sfx = {
 
   // --- vijanden ---
   alert(type) {
+    if (type === 'boss') { this.melody([110, 98, 82], 220, 0.3, 'sawtooth', 0.1); this.noise(0.9, 0.12, 250); return; }
     if (type === 'heavy') { this.tone(80, 0.6, 'sawtooth', 0.12, -40); this.noise(0.6, 0.12, 300); }
     else if (type === 'officer') this.melody([600, 900], 80, 0.08, 'square', 0.05);
     else { this.tone(180, 0.3, 'sawtooth', 0.07, -80); this.noise(0.2, 0.05, 1500); }

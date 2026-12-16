@@ -13,8 +13,8 @@ const TILE_CODES = {
   D: DOOR, R: RED_DOOR, S: SECRET,
 };
 const SPAWN_CODES = {
-  c: 'officer', g: 'soldier', b: 'heavy',
-  a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life',
+  c: 'officer', g: 'soldier', b: 'heavy', X: 'boss',
+  a: 'ammo', h: 'medkit', k: 'key', $: 'chip', r: 'rifle', l: 'life', m: 'rotor',
 };
 
 class Level {

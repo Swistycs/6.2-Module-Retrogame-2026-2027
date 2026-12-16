@@ -42,7 +42,8 @@ en ga naar http://localhost:8000
 - HUD van metalen panelen met verzonken schermpjes
 - 3 soorten soldaten: **officier** (snel, schiet vaak), **soldaat** (standaard), **heavy** (zwaar gepantserd, schiet 3 tegelijk)
 - Vijanden zoeken je op met pathfinding (BFS) en openen zelf deuren
-- 2 wapens: pistool en plasmageweer (automatisch vuren)
+- 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
+- Vijanden laten munitie vallen; eindbaas met levensbalk op deck 3
 - Pickups: munitie, medkit, sleutelkaart, datachips (punten), extra leven
 - Score met bonus voor tijd, alle vijanden en alle datachips
 - 3 levens, game over, highscorelijst met initialen (bewaard in de browser)

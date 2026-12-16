@@ -108,8 +108,9 @@ const Game = {
     this.flash = { color, time, max: time };
   },
 
-  // De speler schiet: raak de dichtstbijzijnde vijand in het midden van het beeld
-  playerShoot(damage) {
+  // De speler schiet (of steekt): raak de dichtstbijzijnde vijand in het midden van het beeld.
+  // range = alleen raken binnen deze afstand (mes). Het mes maakt ook geen lawaai.
+  playerShoot(damage, range = 0) {
     let target = null;
     let hit = null;
     let nearest = Raycaster.zBuffer[W >> 1]; // verder dan de muur in het midden kun je niet raken
@@ -125,7 +126,10 @@ const Game = {
       }
     }
 
+    if (target && range && nearest > range) target = null; // mes: te ver weg
+
     if (target) {
+      if (range) Sfx.stab();
       target.hurt(damage, this);
       const size = (VIEW_H / hit.depth) * target.def.scale;
       const floorY = VIEW_H / 2 + VIEW_H / (2 * hit.depth);
@@ -133,6 +137,7 @@ const Game = {
     }
 
     // het geluid van een schot maakt vijanden in de buurt wakker, ook door muren heen
+    if (range) return;
     for (const e of this.enemies) {
       if (e.state === 'idle' && Math.hypot(e.x - this.player.x, e.y - this.player.y) < 7) e.alert();
     }
@@ -148,6 +153,13 @@ const Game = {
   onEnemyKilled(enemy) {
     this.stats.kills++;
     this.player.score += enemy.def.score;
+    // gewone vijanden laten een beetje munitie vallen
+    if (enemy.def.drop !== null) this.items.push(new Item('clip', enemy.x, enemy.y));
+    if (enemy.type === 'boss') {
+      this.message('DE COMMANDANT IS VERSLAGEN!', 4);
+      this.flashScreen('#ffffff', 0.6);
+      this.shake = 6;
+    }
   },
 
   playerDied() {
@@ -353,6 +365,10 @@ const Game = {
     }
 
     Hud.drawBar(ctx, this.player, this);
+
+    // levensbalk van de eindbaas zodra hij je gezien heeft
+    const boss = this.enemies.find((e) => e.type === 'boss' && e.alive && e.state !== 'idle');
+    if (boss && this.state === 'play') Hud.drawBossBar(ctx, boss);
 
     if (this.state === 'levelDone') this.drawLevelDone();
   },

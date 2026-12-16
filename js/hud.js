@@ -10,13 +10,16 @@ const Hud = {
     // terugslag: na een schot schiet het wapen omlaag en komt dan terug
     const rate = WEAPONS[player.weapon].rate;
     let recoil = 0;
-    if (player.flash > 0) recoil = 8;
-    else if (player.fireTimer > rate * 0.4) recoil = 4;
+    if (player.weapon === 'knife') {
+      // mes: steekt naar voren (omhoog in beeld) en komt terug
+      if (player.stab > 0) recoil = -Math.round(Math.sin((player.stab / 0.2) * Math.PI) * 22);
+    } else if (player.flash > 0) recoil = player.weapon === 'rotor' ? 4 : 8;
+    else if (player.fireTimer > rate * 0.4) recoil = player.weapon === 'rotor' ? 2 : 4;
 
     const x = Math.round(W / 2 - 16 * scale + bobX);
     const y = VIEW_H - art.h * scale + 6 + bobY + recoil;
 
-    if (player.flash > 0) {
+    if (player.flash > 0 && FLASH_ART[player.weapon]) {
       const flash = FLASH_ART[player.weapon];
       ctx.drawImage(flash.canvas, W / 2 - 8 * scale + bobX, y - flash.h * scale + 6, flash.w * scale, flash.h * scale);
     }
@@ -71,7 +74,7 @@ const Hud = {
     box('LIVES', player.lives, 108, 34);
     this.drawFace(ctx, player, W / 2 - 13, y + 5);
     box('HEALTH', player.health + '%', 178, 58, player.health > 30 ? COLORS.text : COLORS.red);
-    box(player.weapon === 'rifle' ? 'GEWEER' : 'AMMO', player.ammo, 240, 40, player.ammo > 0 ? COLORS.accent : COLORS.red);
+    box(WEAPONS[player.weapon].name, player.ammo, 240, 40, player.ammo > 0 ? COLORS.accent : COLORS.red);
 
     // sleutelkaart
     box('KEY', '', 284, 32);
@@ -111,6 +114,18 @@ const Hud = {
     if (player.health < 40) { px('#a01818', 16, 16, 4, 6); px('#7aa0b0', 4, 5, 1, 9); }
     if (player.health < 15) { px('#a01818', 9, 19, 8, 3); px('#7aa0b0', 20, 4, 1, 12); }
     px('#00e5ff', 3, 4, 20, 1);       // glans op het vizier
+  },
+
+  // Balk bovenin beeld met de naam en health van de eindbaas
+  drawBossBar(ctx, boss) {
+    const max = Math.round(boss.def.hp * Game.difficulty.hp);
+    const w = 160, x = (W - w) / 2, y = 16;
+    drawText(ctx, boss.def.name, W / 2, y - 1, COLORS.red, 1, 'center');
+    this.inset(ctx, x, y + 6, w, 5);
+    ctx.fillStyle = '#e43b44';
+    ctx.fillRect(x, y + 6, Math.max(0, Math.round(w * boss.hp / max)), 5);
+    ctx.fillStyle = '#ff8a8f';
+    ctx.fillRect(x, y + 6, Math.max(0, Math.round(w * boss.hp / max)), 1);
   },
 
   drawMinimap(ctx, player, level) {

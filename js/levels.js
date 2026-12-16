@@ -7,9 +7,9 @@
 //   S  geheim paneel: lijkt een muur, schuift open met "gebruiken"
 //   E  uitgang (lift): loop ertegenaan en druk op "gebruiken"
 //
-//   c  officier   g  soldaat    b  heavy
+//   c  officier   g  soldaat    b  heavy    X  eindbaas (commandant)
 //   a  munitie    h  medkit    k  rode sleutelkaart    $  datachip
-//   r  plasmageweer           l  extra leven
+//   r  plasmageweer           m  rotorkanon    l  extra leven
 //
 // Regels: alle rijen even lang, rand helemaal dicht,
 // en een deur of geheim paneel staat altijd tussen twee muren in.
@@ -74,7 +74,7 @@ const LEVELS = [
       '#............#..a..#..$....E',
       '#............#.....#..a....#',
       '###S#########IIIII##########',
-      '#.h.$..#####################',
+      '#.h.m..#####################',
       '#..a.$.#####################',
       '############################',
     ],
@@ -84,7 +84,7 @@ const LEVELS = [
     briefing: [
       'DE REACTOR STAAT OP SCHERP.',
       'ACHTER DE LAATSTE LIFT LIGT DE ONTSNAPPINGSCAPSULE.',
-      'TWEE HEAVIES BEWAKEN DE WEG.',
+      'COMMANDANT KRAAL BEWAAKT DE CAPSULE ZELF.',
       'DIT IS JE LAATSTE KANS. GA!',
     ],
     par: 200,
@@ -106,7 +106,7 @@ const LEVELS = [
       '#...g....h..IIIIVVVVIIIIIIII',
       '#...........#..............#',
       '#..c.....$..R.....b........#',
-      '#...........#.....$....b...E',
+      '#...........#.....$....X...E',
       '#...........#..............#',
       '#####S######################',
       '#.$..l..$..#################',

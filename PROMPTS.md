@@ -42,3 +42,11 @@ alle mutanten vervangen door huurlingen (officier, soldaat, heavy).
 Resultaat: hoofdmenu met rondkijkende 3D-achtergrond, missie kiezen, 4 moeilijkheden
 met eigen teksten, briefing per deck, pauzemenu, uitleg, credits en geluid aan/uit.
 Ook opgelost: hele korte toetsaanslagen werden soms gemist.
+
+2. "Kan je zorgen dat de game nog beter wordt, net als Wolfenstein 3D zelf was?"
+
+Geen dingen overgenomen uit Wolfenstein, wel dingen die bij dit soort shooters horen, met eigen invulling:
+mes als je munitie op is (stil, geen munitie), rotorkanon als vierde wapen (geheime kamer deck 2
+en deck 3), wapens doorwisselen, vijanden laten munitie vallen, eindbaas Commandant Kraal op deck 3
+met levensbalk. Vijanden zijn hooguit eens per halve seconde "van slag", zodat snelle wapens ze
+niet eindeloos kunnen stilzetten.
