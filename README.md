@@ -16,17 +16,20 @@ python3 -m http.server 8000
 
 en ga naar http://localhost:8000
 
-| Actie            | Toetsenbord         | Gamepad / Arcadekast |
-|------------------|---------------------|----------------------|
-| Lopen / draaien  | pijltjes of WASD    | joystick / d-pad     |
-| Schieten         | Z of Ctrl           | knop A (0)           |
-| Gebruiken (deur, lift) | X of Spatie   | knop B (1)           |
-| Wapen wisselen   | C of Shift          | knop X (2)           |
-| Zijwaarts lopen  | Q / E               | schouderknoppen      |
-| Kaart            | M of Tab            | knop Y (3)           |
-| Start / OK       | Enter               | Start                |
-| Pauze            | Esc of P            | Start                |
-| Volledig scherm  | F                   |                      |
+De standaardtoetsen zijn de klassieke indeling van vroege-jaren-90-shooters.
+
+| Actie                  | Toetsenbord                  | Gamepad / Arcadekast |
+|------------------------|------------------------------|----------------------|
+| Lopen / draaien        | pijltjes (of WASD)           | joystick / d-pad     |
+| Schieten               | Ctrl (of Z)                  | knop A (0)           |
+| Gebruiken (deur, lift) | Spatie (of X)                | knop B (1)           |
+| Zijwaarts lopen        | Alt + pijltjes (of Q / E)    | schouderknoppen      |
+| Rennen                 | Shift ingedrukt houden       |                      |
+| Wapen kiezen           | 1 mes, 2 pistool, 3 geweer, 4 rotor (C = volgende) | knop X (2) |
+| Kaart                  | Tab (of M)                   | knop Y (3)           |
+| Start / OK             | Enter                        | Start                |
+| Pauze / menu           | Esc (of P)                   | Start                |
+| Volledig scherm        | F                            |                      |
 
 ## Wat zit erin
 

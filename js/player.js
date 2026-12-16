@@ -76,20 +76,26 @@ class Player {
     const level = game.level;
     const s = Input.state;
 
+    // Met Alt ingedrukt worden links/rechts zijwaarts lopen in plaats van draaien
+    const turn = s.strafe ? 0 : s.ax;
+    let strafe = (s.strafeRight ? 1 : 0) - (s.strafeLeft ? 1 : 0);
+    if (s.strafe) strafe += s.ax;
+    strafe = clamp(strafe, -1, 1);
+    const speed = s.run ? 1.6 : 1; // Shift = rennen (lopen en draaien gaan sneller)
+
     // draaien: begint langzaam en trekt dan op naar de topsnelheid.
     // Zo kun je met een korte tik precies richten en met vasthouden snel omdraaien.
-    if (s.ax === 0 || Math.sign(s.ax) !== this.turnDir) this.turnHold = 0;
-    this.turnDir = Math.sign(s.ax);
+    if (turn === 0 || Math.sign(turn) !== this.turnDir) this.turnHold = 0;
+    this.turnDir = Math.sign(turn);
     this.turnHold += dt;
     const ramp = Math.min(1, 0.3 + this.turnHold * 2); // 30% -> 100% in ongeveer 0,35 seconde
-    this.rotate(s.ax * TURN_SPEED * ramp * dt);
+    this.rotate(turn * TURN_SPEED * ramp * speed * dt);
 
     // vooruit/achteruit (joystick omhoog = vooruit) en zijwaarts
     const forward = -s.ay;
-    const strafe = (s.strafeRight ? 1 : 0) - (s.strafeLeft ? 1 : 0);
     const sideX = this.planeX / FOV_PLANE, sideY = this.planeY / FOV_PLANE;
-    const mx = (this.dirX * forward + sideX * strafe) * MOVE_SPEED * dt;
-    const my = (this.dirY * forward + sideY * strafe) * MOVE_SPEED * dt;
+    const mx = (this.dirX * forward + sideX * strafe) * MOVE_SPEED * speed * dt;
+    const my = (this.dirY * forward + sideY * strafe) * MOVE_SPEED * speed * dt;
 
     // x en y apart controleren: zo glijd je langs muren in plaats van vast te plakken
     if (!blockedAt(this.x + mx, this.y, PLAYER_RADIUS, level)) this.x += mx;
@@ -101,9 +107,13 @@ class Player {
     this.hurtTimer -= dt;
     this.stab -= dt;
 
-    // wapen wisselen
-    if (Input.pressed('weapon')) {
-      const next = this.nextWeapon();
+    // wapen kiezen met 1-4, of doorwisselen met C
+    let next = null;
+    WEAPON_ORDER.forEach((w, i) => {
+      if (Input.pressed('weapon' + (i + 1)) && this.owned[w] && (w === 'knife' || this.ammo > 0)) next = w;
+    });
+    if (Input.pressed('weapon')) next = this.nextWeapon();
+    if (next) {
       if (next !== this.weapon) {
         this.weapon = next;
         this.fireTimer = 0.2; // even tijd om het wapen te pakken

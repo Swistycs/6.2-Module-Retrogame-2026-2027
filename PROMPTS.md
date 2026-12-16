@@ -104,3 +104,9 @@ Resultaat:
 - Muziek en licht voor de nieuwe decks.
 - Getest met de bot op alle decks en moeilijkheden; de deur naar de brug was te zwaar
   bewaakt (twee drones weg, medkit erbij).
+
+8. "Kan je zorgen dat de keybinds hetzelfde zijn als in Wolfenstein 3D?"
+
+Resultaat: klassieke toetsindeling (functioneel, geen creatief werk): pijltjes lopen/draaien,
+Ctrl schieten, spatie gebruiken, Alt + pijltjes zijwaarts, Shift rennen, 1-4 wapen kiezen,
+Esc menu. De oude toetsen werken ook nog. "1" is geen starttoets meer (nu mes).

@@ -14,19 +14,27 @@ const Input = {
   padDefaults: { fire: 0, use: 1, weapon: 2, map: 3, strafeLeft: 4, strafeRight: 5, start: 9 },
   padMap: null,
 
-  // Welke toetsen bij welke actie horen (ook handig voor een arcadekast met toetsenbord-encoder)
+  // Welke toetsen bij welke actie horen. De eerste toets is de klassieke indeling van
+  // vroege-jaren-90-shooters: pijltjes, Ctrl schiet, spatie opent, Alt + pijltjes zijwaarts,
+  // Shift rennen, 1-4 wapen kiezen. De andere toetsen werken ook.
   map: {
     left: ['ArrowLeft', 'KeyA'],
     right: ['ArrowRight', 'KeyD'],
     up: ['ArrowUp', 'KeyW'],
     down: ['ArrowDown', 'KeyS'],
-    fire: ['KeyZ', 'ControlLeft', 'KeyJ'],
-    use: ['KeyX', 'Space', 'KeyK'],
+    fire: ['ControlLeft', 'ControlRight', 'KeyZ'],
+    use: ['Space', 'KeyX'],
+    strafe: ['AltLeft', 'AltRight'],      // vasthouden: links/rechts wordt zijwaarts lopen
     strafeLeft: ['KeyQ'],
     strafeRight: ['KeyE'],
-    weapon: ['KeyC', 'ShiftLeft'],
-    map: ['KeyM', 'Tab'],
-    start: ['Enter', 'Digit1'],
+    run: ['ShiftLeft', 'ShiftRight'],     // vasthouden: rennen
+    weapon1: ['Digit1'],                  // mes
+    weapon2: ['Digit2'],                  // pistool
+    weapon3: ['Digit3'],                  // plasmageweer
+    weapon4: ['Digit4'],                  // rotorkanon
+    weapon: ['KeyC'],                     // volgende wapen
+    map: ['Tab', 'KeyM'],
+    start: ['Enter'],
     back: ['Escape', 'Backspace'],
     pause: ['Escape', 'KeyP'],
   },
@@ -37,6 +45,7 @@ const Input = {
       // Ctrl is een schietknop (veel arcade-encoders sturen Ctrl voor knop 1).
       // Zonder dit zou Ctrl+S/D/A een venster van de browser openen in plaats van te schieten.
       if (e.ctrlKey || e.metaKey) e.preventDefault();
+      if (e.code.startsWith('Alt')) e.preventDefault(); // Alt opent anders het menu van de browser
       this.keys[e.code] = true;
       this.tapped[e.code] = true;
       Sfx.unlock(); // browsers staan geluid pas toe na een toetsdruk

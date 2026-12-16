@@ -43,14 +43,14 @@ const HELP_PAGES = [
   {
     title: 'BESTURING',
     lines: [
-      'JOYSTICK / PIJLTJES  LOPEN EN DRAAIEN',
-      'A / Z                SCHIETEN',
-      'B / X / SPATIE       DEUR, LIFT, PANEEL',
-      'C / SHIFT            WAPEN WISSELEN',
-      'Q / E                ZIJWAARTS LOPEN',
-      'M / TAB              KAART',
-      'ESC / P              PAUZE',
-      'F                    VOLLEDIG SCHERM',
+      'PIJLTJES             LOPEN EN DRAAIEN',
+      'CTRL                 SCHIETEN',
+      'SPATIE               DEUR, LIFT, PANEEL',
+      'ALT + PIJLTJES       ZIJWAARTS LOPEN',
+      'SHIFT                RENNEN',
+      '1 2 3 4              MES/PISTOOL/GEWEER/ROTOR',
+      'TAB                  KAART',
+      'ESC                  PAUZE    F  VOLLEDIG SCHERM',
     ],
   },
   {
