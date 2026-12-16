@@ -57,3 +57,24 @@ Niet nagemaakt: geen vlaggen, portretten, stenen muren of HUD uit die game. Wel 
 gevoel van volle kamers, met eigen spullen: hanglampen aan het plafond, vaten, planten en kratten
 (die je niet door kunt lopen), ingelijste posters van het bedrijf HELIX op de muren en een vakje
 met een plaatje van je wapen in de HUD.
+
+4. (Prompt van ChatGPT geplakt: "master development prompt" met de vraag om eerst de hele repo
+   te analyseren en een roadmap te maken.)
+
+Resultaat: analyse met wat werkt, wat half werkt, bugs, risico's en een geprioriteerde roadmap.
+
+5. "Doe maar gewoon alles." / "Het belangrijkste is dat de game goed werkt, besturing kan later."
+
+Resultaat:
+- Levelcontrole staat nu in de repo: `node tools/validate.js`.
+- Ctrl (schietknop) opent geen browservensters meer.
+- Pauze en naam invullen gaan na een tijdje vanzelf verder (arcadekast).
+- De lift op deck 3 zit op slot tot Kraal verslagen is. Onder de helft van zijn health wordt hij
+  woedend (sneller, 7 schoten).
+- Vijanden gaan niet meer in elkaar staan en sommigen lopen rond voordat ze je zien.
+- Een lijk in een deuropening valt nu voor de deur.
+- Op de makkelijkste stand zijn er minder vijanden. Op de moeilijkste zien ze je van verder.
+- Wie via missie kiezen op deck 2 of 3 begint, krijgt het geweer en extra munitie.
+- Elk deck heeft eigen licht: blauw in de hangar, haperend in het lab, rood alarm in de reactor.
+- In elk deck is een tweede geheime kamer.
+- De kaart laat alleen zien waar je al geweest bent.

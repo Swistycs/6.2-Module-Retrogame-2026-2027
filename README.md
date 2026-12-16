@@ -45,6 +45,10 @@ en ga naar http://localhost:8000
 - 4 wapens: mes (stil, geen munitie), pistool, plasmageweer en rotorkanon
 - Vijanden laten munitie vallen; eindbaas met levensbalk op deck 3
 - Decoratie in de levels (lampen, vaten, planten, kratten) en posters op de muren
+- Eigen licht per deck (rood alarmlicht in de reactor), 2 geheimen per deck
+- Kaart toont alleen waar je al geweest bent
+
+Levels controleren na een wijziging: `node tools/validate.js`
 - Pickups: munitie, medkit, sleutelkaart, datachips (punten), extra leven
 - Score met bonus voor tijd, alle vijanden en alle datachips
 - 3 levens, game over, highscorelijst met initialen (bewaard in de browser)

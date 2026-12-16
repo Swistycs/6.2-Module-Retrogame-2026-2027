@@ -121,7 +121,7 @@ const Hud = {
 
   // Balk bovenin beeld met de naam en health van de eindbaas
   drawBossBar(ctx, boss) {
-    const max = Math.round(boss.def.hp * Game.difficulty.hp);
+    const max = boss.maxHp;
     const w = 160, x = (W - w) / 2, y = 16;
     drawText(ctx, boss.def.name, W / 2, y - 1, COLORS.red, 1, 'center');
     this.inset(ctx, x, y + 6, w, 5);
@@ -137,7 +137,7 @@ const Hud = {
     for (let y = 0; y < level.height; y++) {
       for (let x = 0; x < level.width; x++) {
         const t = level.tile(x, y);
-        if (t === 0) continue;
+        if (t === 0 || !level.explored.has(x + ',' + y)) continue; // nog niet ontdekt
         if (t === SECRET && level.door(x, y).open > 0) continue; // geopend geheim paneel
         if (t === DOOR) ctx.fillStyle = '#00e5ff';
         else if (t === RED_DOOR) ctx.fillStyle = '#e43b44';

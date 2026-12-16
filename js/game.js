@@ -44,6 +44,13 @@ const Game = {
 
   newGame(startDeck = 0) {
     this.player = new Player();
+    // Begin je via "missie kiezen" op een later deck, dan krijg je de spullen
+    // die je normaal onderweg had gevonden
+    if (startDeck >= 1) {
+      this.player.owned.rifle = true;
+      this.player.weapon = 'rifle';
+      this.player.ammo += startDeck * 20;
+    }
     this.loadLevel(startDeck);
   },
 
@@ -57,9 +64,17 @@ const Game = {
     this.enemies = [];
     this.items = [];
     this.projectiles = [];
+    let common = 0; // geteld voor de makkelijkste moeilijkheid, die een deel overslaat
     for (const spawn of this.level.spawns) {
-      if (ENEMY_TYPES[spawn.kind]) this.enemies.push(new Enemy(spawn.kind, spawn.x, spawn.y));
-      else this.items.push(new Item(spawn.kind, spawn.x, spawn.y));
+      if (ENEMY_TYPES[spawn.kind]) {
+        if (spawn.kind === 'soldier' || spawn.kind === 'officer') {
+          common++;
+          if (this.difficulty.thin && common % this.difficulty.thin === 0) continue;
+        }
+        this.enemies.push(new Enemy(spawn.kind, spawn.x, spawn.y));
+      } else {
+        this.items.push(new Item(spawn.kind, spawn.x, spawn.y));
+      }
     }
 
     this.stats = {
@@ -168,6 +183,16 @@ const Game = {
     this.setState('dying');
   },
 
+  // De speler gebruikt de lift. Leeft de eindbaas nog, dan zit hij op slot.
+  tryExit() {
+    if (this.enemies.some((e) => e.type === 'boss' && e.alive)) {
+      Sfx.locked();
+      this.message('LIFT VERGRENDELD - VERSLA KRAAL!', 2);
+      return;
+    }
+    this.levelComplete();
+  },
+
   levelComplete() {
     const s = this.stats;
     this.bonus = Math.max(0, Math.floor(LEVELS[this.levelIndex].par - s.time)) * 10;
@@ -261,6 +286,7 @@ const Game = {
     if (Input.pressed('map')) this.showMap = !this.showMap;
 
     this.player.update(dt, this);
+    this.level.explore(this.player.x, this.player.y);
     if (this.state !== 'play') return; // bijvoorbeeld net de uitgang gebruikt
 
     for (const e of this.enemies) e.update(dt, this);
@@ -319,6 +345,24 @@ const Game = {
     }
   },
 
+  // Het licht van een deck op dit moment: een vaste kleur, soms met een effect erbij
+  lightFor(level) {
+    const L = level.light;
+    if (!L) return null;
+    let { r, g, b } = L;
+    if (L.alarm) {
+      // alarm: groen en blauw zakken weg en komen terug, dus het beeld kleurt ritmisch rood
+      const pulse = 0.75 + 0.25 * Math.sin(this.time * 4);
+      g *= pulse;
+      b *= pulse;
+    }
+    if (L.flicker && Math.sin(this.time * 13) * Math.sin(this.time * 7.3) > 0.9) {
+      // haperende lampen: heel even een stuk donkerder
+      r *= 0.6; g *= 0.6; b *= 0.6;
+    }
+    return { r, g, b };
+  },
+
   drawPlay() {
     const sprites = [];
     for (const d of this.level.decor) {
@@ -328,7 +372,7 @@ const Game = {
     for (const e of this.enemies) sprites.push(e.sprite());
     for (const p of this.projectiles) sprites.push(p.sprite());
 
-    Raycaster.render(ctx, this.player, this.level, sprites);
+    Raycaster.render(ctx, this.player, this.level, sprites, this.lightFor(LEVELS[this.levelIndex]));
     Particles.draw(ctx);
 
     if (this.state === 'play' || this.state === 'paused' || this.state === 'levelDone') {

@@ -38,6 +38,7 @@ class Enemy {
     this.x = x;
     this.y = y;
     this.hp = Math.round(this.def.hp * Game.difficulty.hp);
+    this.maxHp = this.hp;
     this.state = 'idle';
     this.attackTimer = 0;
     this.cooldown = rand(0.3, 1.2);
@@ -47,6 +48,11 @@ class Enemy {
     this.next = null;     // volgende tegel op het pad naar de speler
     this.pathTimer = 0;
     this.stuck = 0;       // even pathfinding gebruiken als rechtdoor lopen niet lukt
+    // de helft van de gewone soldaten loopt wat rond zolang ze je nog niet hebben gezien
+    this.home = { x, y };
+    this.patrols = (type === 'soldier' || type === 'officer') && Math.random() < 0.5;
+    this.wander = null;
+    this.wanderTimer = rand(1, 4);
   }
 
   get alive() {
@@ -64,6 +70,7 @@ class Enemy {
     this.hp -= damage;
     this.hitFlash = 0.08;
     if (this.hp <= 0) {
+      this.leaveDoorway(game.level);
       this.state = 'dying';
       this.deathTimer = 0;
       Sfx.enemyDie();
@@ -79,6 +86,29 @@ class Enemy {
     }
     this.alert();
     Sfx.enemyPain();
+
+    // eindbaas: onder de helft van zijn health wordt hij woedend (fase 2)
+    if (this.type === 'boss' && !this.enraged && this.hp < this.maxHp / 2) {
+      this.enraged = true;
+      this.def = { ...this.def, speed: 1.5, cooldown: 0.85, windup: 0.3, shots: 7 };
+      game.message('KRAAL WORDT WOEDEND!', 3);
+      game.shake = 5;
+      Sfx.alert('boss');
+    }
+  }
+
+  // Sterft hij in een deuropening, dan valt hij net ervoor neer.
+  // Anders zou het lijk in de dichte deur liggen (en zijn munitie ook).
+  leaveDoorway(level) {
+    const tx = Math.floor(this.x), ty = Math.floor(this.y);
+    if (!isDoorTile(level.tile(tx, ty))) return;
+    let best = null, bestDist = Infinity;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if (level.tile(tx + dx, ty + dy) !== 0) continue;
+      const d = Math.hypot(tx + dx + 0.5 - this.x, ty + dy + 0.5 - this.y);
+      if (d < bestDist) { bestDist = d; best = { x: tx + dx + 0.5, y: ty + dy + 0.5 }; }
+    }
+    if (best) { this.x = best.x; this.y = best.y; }
   }
 
   update(dt, game) {
@@ -99,7 +129,8 @@ class Enemy {
     const sees = d < 14 && level.lineOfSight(this.x, this.y, p.x, p.y);
 
     if (this.state === 'idle') {
-      if (sees && d < 10) this.alert();
+      if (sees && d < 10 * Game.difficulty.sight) this.alert();
+      else if (this.patrols) this.patrol(dt, game);
       return;
     }
     if (this.painTimer > 0) return;
@@ -125,7 +156,7 @@ class Enemy {
     // anders bewegen
     if (sees && this.stuck <= 0) {
       if (d < Math.max(0.8, def.keepDistance || 0)) return; // dichtbij genoeg
-      this.moveToward(p.x, p.y, dt, level);
+      this.moveToward(p.x, p.y, dt, level, game.enemies);
     } else {
       this.pathTimer -= dt;
       if (this.pathTimer <= 0 || !this.next) {
@@ -134,7 +165,29 @@ class Enemy {
       }
       if (!this.next) return;
       if (isDoorTile(level.tile(this.next.x, this.next.y))) level.openDoor(this.next.x, this.next.y);
-      this.moveToward(this.next.x + 0.5, this.next.y + 0.5, dt, level);
+      this.moveToward(this.next.x + 0.5, this.next.y + 0.5, dt, level, game.enemies);
+    }
+  }
+
+  // Rondlopen: af en toe een stukje naar een vrije tegel vlak bij zijn startplek
+  patrol(dt, game) {
+    const level = game.level;
+    if (this.wander) {
+      this.anim += dt;
+      const dx = this.wander.x - this.x, dy = this.wander.y - this.y;
+      if (Math.hypot(dx, dy) < 0.1) this.wander = null;
+      else this.moveToward(this.wander.x, this.wander.y, dt * 0.4, level, game.enemies);
+      return;
+    }
+    this.wanderTimer -= dt;
+    if (this.wanderTimer > 0) return;
+    this.wanderTimer = rand(2, 5);
+    const tx = Math.floor(this.home.x) + randInt(-2, 2);
+    const ty = Math.floor(this.home.y) + randInt(-2, 2);
+    // alleen naar gewone vloer die hij in een rechte lijn kan halen
+    if (level.tile(tx, ty) === 0 && level.passable(tx, ty) &&
+        level.lineOfSight(this.x, this.y, tx + 0.5, ty + 0.5)) {
+      this.wander = { x: tx + 0.5, y: ty + 0.5 };
     }
   }
 
@@ -162,7 +215,17 @@ class Enemy {
     Sfx.enemyShoot();
   }
 
-  moveToward(tx, ty, dt, level) {
+  // Zou hij op (nx, ny) te dicht op een andere vijand staan? Weglopen van elkaar mag altijd.
+  tooClose(nx, ny, others) {
+    for (const e of others) {
+      if (e === this || !e.alive) continue;
+      const after = Math.hypot(e.x - nx, e.y - ny);
+      if (after < 0.55 && after < Math.hypot(e.x - this.x, e.y - this.y)) return true;
+    }
+    return false;
+  }
+
+  moveToward(tx, ty, dt, level, others) {
     const dx = tx - this.x, dy = ty - this.y;
     const len = Math.hypot(dx, dy);
     if (len < 0.05) {
@@ -172,8 +235,8 @@ class Enemy {
     const step = this.def.speed * dt;
     const mx = (dx / len) * step, my = (dy / len) * step;
     const oldX = this.x, oldY = this.y;
-    if (!blockedAt(this.x + mx, this.y, ENEMY_RADIUS, level)) this.x += mx;
-    if (!blockedAt(this.x, this.y + my, ENEMY_RADIUS, level)) this.y += my;
+    if (!blockedAt(this.x + mx, this.y, ENEMY_RADIUS, level) && !this.tooClose(this.x + mx, this.y, others)) this.x += mx;
+    if (!blockedAt(this.x, this.y + my, ENEMY_RADIUS, level) && !this.tooClose(this.x, this.y + my, others)) this.y += my;
     if (Math.abs(this.x - oldX) + Math.abs(this.y - oldY) < step * 0.3) this.stuck = 0.6;
   }
 
@@ -183,7 +246,7 @@ class Enemy {
     if (this.state === 'dead') tex = art.dead;
     else if (this.state === 'dying') tex = art.dying[Math.min(1, Math.floor(this.deathTimer / 0.22))];
     else if (this.state === 'attack') tex = art.attack;
-    else if (this.state === 'chase') tex = art.walk[Math.floor(this.anim * 5) % 2];
+    else if (this.state === 'chase' || this.wander) tex = art.walk[Math.floor(this.anim * 5) % 2];
     return { x: this.x, y: this.y, tex, scale: this.def.scale, tint: this.hitFlash > 0 };
   }
 }

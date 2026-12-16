@@ -35,6 +35,7 @@ class Level {
     this.spawns = [];
     this.decor = [];
     this.blockers = new Set(); // tegels met een vat, plant of krat erop
+    this.explored = new Set(); // tegels waar de speler vlakbij is geweest (voor de kaart)
     this.start = { x: 1.5, y: 1.5 };
 
     for (let y = 0; y < this.height; y++) {
@@ -65,6 +66,13 @@ class Level {
       d.vertical = this.isWall(d.x, d.y - 1) && this.isWall(d.x, d.y + 1);
     }
     this.totalSecrets = Object.values(this.doors).filter((d) => d.secret).length;
+  }
+
+  // Alles binnen 3 tegels van de speler komt op de kaart
+  explore(px, py) {
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) this.explored.add(Math.floor(px) + dx + ',' + (Math.floor(py) + dy));
+    }
   }
 
   tile(x, y) {

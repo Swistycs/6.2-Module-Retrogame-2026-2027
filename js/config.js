@@ -19,11 +19,13 @@ const DOOR_SPEED = 1.8;     // hoe snel een deur open/dicht schuift
 const DOOR_OPEN_TIME = 4;   // seconden dat een deur open blijft
 
 // Moeilijkheden: damage = hoeveel schade jij krijgt, hp = hoe sterk vijanden zijn, ammo = munitie
+// damage = schade die jij krijgt, hp = health van vijanden, ammo = munitie uit pickups,
+// thin = elke zoveelste gewone soldaat/officier blijft weg (0 = niemand), sight = hoe ver ze je opmerken
 const DIFFICULTIES = [
-  { name: 'IK WIL GEWOON OVERLEVEN', info: 'VIJANDEN DOEN WEINIG SCHADE', damage: 0.5, hp: 0.75, ammo: 1.5 },
-  { name: 'IK KAN WEL WAT HEBBEN', info: 'ZOALS HET BEDOELD IS', damage: 1, hp: 1, ammo: 1 },
-  { name: 'KOM MAAR OP', info: 'STERKERE VIJANDEN, MINDER MUNITIE', damage: 1.4, hp: 1.25, ammo: 0.8 },
-  { name: 'IK BEN ZELF DE NACHTMERRIE', info: 'ELK SCHOT KAN JE LAATSTE ZIJN', damage: 2, hp: 1.5, ammo: 0.6 },
+  { name: 'IK WIL GEWOON OVERLEVEN', info: 'MINDER VIJANDEN, WEINIG SCHADE', damage: 0.5, hp: 0.75, ammo: 1.5, thin: 3, sight: 0.8 },
+  { name: 'IK KAN WEL WAT HEBBEN', info: 'ZOALS HET BEDOELD IS', damage: 1, hp: 1, ammo: 1, thin: 0, sight: 1 },
+  { name: 'KOM MAAR OP', info: 'STERKERE VIJANDEN, MINDER MUNITIE', damage: 1.4, hp: 1.25, ammo: 0.8, thin: 0, sight: 1.15 },
+  { name: 'IK BEN ZELF DE NACHTMERRIE', info: 'ELK SCHOT KAN JE LAATSTE ZIJN', damage: 2, hp: 1.5, ammo: 0.6, thin: 0, sight: 1.3 },
 ];
 
 const MAKER = 'SEM'; // naam in de credits

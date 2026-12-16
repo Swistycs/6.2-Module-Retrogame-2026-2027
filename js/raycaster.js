@@ -14,7 +14,8 @@ const Raycaster = {
     this.zBuffer = new Float32Array(W);
   },
 
-  render(ctx, player, level, sprites = []) {
+  // light = kleurfilter { r, g, b } voor de sfeer van een deck (mag weggelaten worden)
+  render(ctx, player, level, sprites = [], light = null) {
     // 1. plafond en vloer
     this.drawFloorAndCeiling(player);
 
@@ -32,7 +33,21 @@ const Raycaster = {
     // 3. sprites
     this.drawSprites(player, sprites);
 
+    // 4. sfeerlicht: elke pixel vermenigvuldigen met de kleur van het licht
+    if (light) this.applyLight(light);
+
     ctx.putImageData(this.image, 0, 0);
+  },
+
+  applyLight({ r, g, b }) {
+    const buf = this.buf;
+    for (let i = 0; i < buf.length; i++) {
+      const c = buf[i];
+      const R = Math.min(255, (c & 255) * r);
+      const G = Math.min(255, ((c >> 8) & 255) * g);
+      const B = Math.min(255, ((c >> 16) & 255) * b);
+      buf[i] = ((255 << 24) | (B << 16) | (G << 8) | R) >>> 0;
+    }
   },
 
   // Vloer en plafond, rij voor rij ("floor casting").
